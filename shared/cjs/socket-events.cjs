@@ -15,8 +15,10 @@ const CLIENT_EVENTS = Object.freeze({
   CHAT_MESSAGE: 'chat:message',
   /** 理解リアクション。{ type }。生徒 */
   UNDERSTANDING_SEND: 'understanding:send',
-  /** 理解度集計のリセット。{}。先生（v4.1） */
-  UNDERSTANDING_RESET: 'understanding:reset',
+  /** 理解度の区切りを発動する。{ title }。先生。開いている区切りは自動で締める（v4.7） */
+  UNDERSTANDING_ROUND_START: 'understanding:round_start',
+  /** 開いている理解度の区切りを締める。{}。先生（v4.7） */
+  UNDERSTANDING_ROUND_END: 'understanding:round_end',
   /** 挙手（質問ボタン）。{}。生徒 */
   QUESTION_RAISE: 'question:raise',
   /** 確認ボタン応答。{ check_id }。生徒 */
@@ -31,10 +33,10 @@ const CLIENT_EVENTS = Object.freeze({
 const SERVER_EVENTS = Object.freeze({
   /** { id, user:{id,name,role,icon_url}, body, file?, created_at }。全員 */
   CHAT_MESSAGE: 'chat:message',
-  /** { understood, confused, again, total }。先生 */
+  /** { understood, confused, again, total }。先生。開いている区切りの集計（区切りが無ければ 0 件） */
   UNDERSTANDING_UPDATE: 'understanding:update',
-  /** {}。全員。生徒は選択中のボタンを解除する（v4.1） */
-  UNDERSTANDING_RESET: 'understanding:reset',
+  /** { round: UnderstandingRound | null }。全員。区切りの発動・締め。生徒は選択中のボタンを解除し、null ならボタンを押せなくする（v4.7） */
+  UNDERSTANDING_ROUND: 'understanding:round',
   /** { id, user?, body, is_anonymous, status, created_at }。全員（匿名時 user は先生のみ） */
   QUESTION_NEW: 'question:new',
   /** { id }。全員 */

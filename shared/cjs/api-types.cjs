@@ -177,7 +177,8 @@
  * @property {string} room_name
  * @property {number|null} spotlight_user_id
  * @property {number} away_timeout_min
- * @property {string|null} understanding_reset_at 理解リアクションを最後にリセットした時刻。未リセットは null（pending #9 → B・v4.5）
+ * @property {string|null} understanding_reset_at 最後に理解度の区切りを発動した時刻。未発動は null（pending #9 → B・v4.5。v4.7 から区切りの発動で更新）
+ * @property {UnderstandingRound|null} understanding_round 開いている理解度の区切り。null なら生徒は理解ボタンを押せない（v4.7）
  * @property {LessonMode} mode                      現在のモード。既定 'video'（F-10・v4.5）
  * @property {number|null} active_task_id           先生が指定した「今の課題」。coding 前は null（F-10・v4.5）
  * @property {number|null} code_spotlight_user_id   コードスポットライト中の生徒。null で解除（F-10・v4.5）
@@ -285,10 +286,35 @@
 // ---------------------------------------------------------------- 理解リアクション
 
 /**
- * GET /api/lessons/:id/understanding（先生・v4.1）
+ * 理解度の区切り（先生がタイトルを付けて発動する。v4.7）
+ * @typedef {Object} UnderstandingRound
+ * @property {number} id
+ * @property {string} title
+ * @property {string} started_at ISO 8601（UTC）
+ * @property {string|null} ended_at ISO 8601（UTC）。開いている区切りは null
+ */
+
+/**
+ * GET /api/lessons/:id/understanding の rounds の要素（v4.7）
+ * 各区切りの中で「各生徒の最新1件」を数える。id が null の行は区切り導入前の記録（タイトルは「区切りなし」）
+ * @typedef {Object} UnderstandingRoundSummary
+ * @property {number|null} id
+ * @property {string} title
+ * @property {string|null} started_at
+ * @property {string|null} ended_at
+ * @property {number} understood
+ * @property {number} confused
+ * @property {number} again
+ * @property {number} total 押した生徒の人数
+ */
+
+/**
+ * GET /api/lessons/:id/understanding（先生・v4.1、v4.7 で round / rounds を追加）
  * @typedef {Object} UnderstandingSummary
- * @property {{ understood: number, confused: number, again: number, total: number }} current 最後のリセット以降の各生徒の最新1件
+ * @property {{ understood: number, confused: number, again: number, total: number }} current 開いている区切りの各生徒の最新1件（区切りが無ければ 0 件）
  * @property {{ understood: number, confused: number, again: number }} totals 授業全体の送信回数
+ * @property {UnderstandingRound|null} round 開いている区切り
+ * @property {UnderstandingRoundSummary[]} rounds 授業の全区切り（発動順）。授業結果画面でタイトルごとに表示する
  */
 
 // ---------------------------------------------------------------- 質問

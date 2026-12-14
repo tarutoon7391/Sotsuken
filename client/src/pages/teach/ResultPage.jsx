@@ -1,5 +1,5 @@
 // 授業結果 — 担当：W5（デザイン：docs/design/08_授業結果）
-// API：GET /lessons/:id, /classes/:id, /lessons/:id/attendance, /lessons/:id/understanding（totals）,
+// API：GET /lessons/:id, /classes/:id, /lessons/:id/attendance, /lessons/:id/understanding（totals・区切りごとの rounds・v4.7）,
 //      /lessons/:id/questions, /lessons/:id/files?kind=material, /lessons/:id/attention（応答率）,
 //      PATCH /questions/:id（ended でも可・v4.3）
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -33,6 +33,7 @@ function ResultBody() {
   const [cls, setCls] = useState(null);
   const [attendance, setAttendance] = useState([]);
   const [totals, setTotals] = useState({ understood: 0, confused: 0, again: 0 });
+  const [rounds, setRounds] = useState([]); // 理解度の区切りごとの集計（v4.7）
   const [questions, setQuestions] = useState([]);
   const [materials, setMaterials] = useState([]);
   const [checks, setChecks] = useState([]);
@@ -51,7 +52,13 @@ function ResultBody() {
       })
       .catch((err) => setLoadError(err.message));
     get(`/lessons/${lessonId}/attendance`).then((r) => setAttendance(r || [])).catch(warn);
-    get(`/lessons/${lessonId}/understanding`).then((u) => u && setTotals(u.totals)).catch(warn);
+    get(`/lessons/${lessonId}/understanding`)
+      .then((u) => {
+        if (!u) return;
+        setTotals(u.totals);
+        setRounds(u.rounds || []);
+      })
+      .catch(warn);
     get(`/lessons/${lessonId}/questions`).then((r) => setQuestions(r || [])).catch(warn);
     get(`/lessons/${lessonId}/files`, { kind: FILE_KINDS.MATERIAL }).then((r) => setMaterials(r || [])).catch(warn);
     get(`/lessons/${lessonId}/attention`).then((r) => setChecks(r || [])).catch(warn);
@@ -82,7 +89,6 @@ function ResultBody() {
   const leftOnce = attendance.filter((r) => r.status === ATTENDANCE_STATUS.PRESENT && r.away_total_sec > 0).length;
   const attendRate = attendance.length ? Math.round((present / attendance.length) * 100) : 0;
   const unanswered = posts.filter((q) => q.status === QUESTION_STATUS.OPEN).length;
-  const reactionSum = totals.understood + totals.confused + totals.again;
   const durationMin =
     lesson.started_at && lesson.ended_at
       ? Math.round((new Date(lesson.ended_at) - new Date(lesson.started_at)) / 60000)
@@ -115,12 +121,6 @@ function ResultBody() {
     }
   }
 
-  const bars = [
-    { key: 'got', label: 'わかった', n: totals.understood },
-    { key: 'lost', label: 'わからない', n: totals.confused },
-    { key: 'again', label: 'もう一度', n: totals.again },
-  ];
-  const maxBar = Math.max(1, ...bars.map((b) => b.n));
 
   return (
     <div className="page result-page">
@@ -183,17 +183,13 @@ function ResultBody() {
           </section>
 
           <section className="section">
-            <h6 className="section-label">理解リアクション</h6>
-            {reactionSum === 0 ? (
-              <p className="empty">この授業ではリアクションがありませんでした。</p>
+            <h6 className="section-label">理解リアクション（区切りごと）</h6>
+            {rounds.length === 0 ? (
+              <p className="empty">この授業では理解度の確認をしていません。</p>
             ) : (
-              <div className="bars">
-                {bars.map((b) => (
-                  <div key={b.key} className={`bar-row bar-${b.key}`}>
-                    <span>{b.label}</span>
-                    <div className="bar-track"><div className="bar-fill" style={{ width: `${(b.n / maxBar) * 100}%` }} /></div>
-                    <span className="bar-num">{b.n}</span>
-                  </div>
+              <div className="u-rounds">
+                {rounds.map((r) => (
+                  <RoundRow key={r.id ?? 'none'} round={r} />
                 ))}
               </div>
             )}
@@ -376,6 +372,37 @@ function ResultBody() {
       </main>
       <MaterialPreview file={preview} onClose={() => setPreview(null)} />
       {toast}
+    </div>
+  );
+}
+
+/** 理解度の区切り1つ分：タイトル・回答人数・3種の割合の帯・人数（v4.7） */
+function RoundRow({ round }) {
+  const { title, understood, confused, again, total } = round;
+  // 「わからない」が回答の3割以上なら先生画面と同じく注意表示
+  const alert = total > 0 && confused / total >= 0.3;
+  const segs = [
+    { key: 'got', label: 'わかった', n: understood },
+    { key: 'lost', label: 'わからない', n: confused },
+    { key: 'again', label: 'もう一度', n: again },
+  ];
+  return (
+    <div className={`u-round-row${alert ? ' is-alert' : ''}`}>
+      <div className="u-round-head">
+        <span className="u-round-name">{title}</span>
+        {alert && <span className="tag tag-accent-2">「わからない」が多い</span>}
+        <span className="small muted u-round-total">{total}人が回答</span>
+      </div>
+      <div className="u-stack" aria-hidden="true">
+        {segs.map((sg) => sg.n > 0 && <span key={sg.key} className={`u-seg bar-${sg.key}`} style={{ flexGrow: sg.n }} />)}
+      </div>
+      <div className="u-round-nums small">
+        {segs.map((sg) => (
+          <span key={sg.key} className={`u-num bar-${sg.key}`}>
+            {sg.label} <strong>{sg.n}</strong>
+          </span>
+        ))}
+      </div>
     </div>
   );
 }

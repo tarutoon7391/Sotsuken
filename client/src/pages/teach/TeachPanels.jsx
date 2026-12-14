@@ -2,7 +2,7 @@
 // 状態は TeachPage が持ち、ここは表示と操作の受け渡しだけ。
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ALLOWED_UPLOAD_MIMES, DEFAULTS, LESSON_STATUS } from '@sotsuken/shared/constants';
+import { ALLOWED_UPLOAD_MIMES, DEFAULTS, LESSON_STATUS, LIMITS } from '@sotsuken/shared/constants';
 import Avatar from '../../components/shared/Avatar.jsx';
 import { formatBytes, formatDuration } from '../../components/shared/format.js';
 import { MaterialButton, fileKindLabel, useArmed } from '../classes/ClassDetailPage.jsx';
@@ -222,9 +222,14 @@ export function MaterialPanel({ files, onUpload, onDelete, error, onOpen, previe
   );
 }
 
-/** 理解度（主役）：わかった／わからない／もう一度 */
-export function UnderstandingPanel({ summary, resetAt, onReset, isLive }) {
+/**
+ * 理解度（主役）：わかった／わからない／もう一度（v4.7：先生がタイトルを付けて発動する区切りごとに集計）
+ * round：開いている区切り（null なら生徒はボタンを押せない）
+ * onStartRound(title)：区切りを発動（開いている区切りは自動で締める）／onEndRound()：締める
+ */
+export function UnderstandingPanel({ summary, round, onStartRound, onEndRound, isLive }) {
   const [now, setNow] = useState(Date.now());
+  const [title, setTitle] = useState('');
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
@@ -236,12 +241,20 @@ export function UnderstandingPanel({ summary, resetAt, onReset, isLive }) {
   const pct = (n) => (base ? Math.round((n / base) * 100) : 0);
   // 「わからない」が回答の3割以上で注意表示
   const alert = answered > 0 && confused / answered >= 0.3;
+  const trimmed = title.trim();
 
   const rows = [
     { key: 'got', label: 'わかった', n: understood },
     { key: 'lost', label: 'わからない', n: confused },
     { key: 'again', label: 'もう一度', n: again },
   ];
+
+  function submit(e) {
+    e.preventDefault();
+    if (!trimmed || !isLive) return;
+    onStartRound(trimmed);
+    setTitle('');
+  }
 
   return (
     <div className={`panel understand${alert ? ' is-alert' : ''}`}>
@@ -251,10 +264,38 @@ export function UnderstandingPanel({ summary, resetAt, onReset, isLive }) {
         </h6>
         {alert && <span className="tag tag-accent-2">「わからない」が多い</span>}
         <span className="right">
-          {resetAt && <span className="tiny muted">最終リセットから {formatDuration((now - resetAt) / 1000)}</span>}
-          <button type="button" className="btn btn-secondary btn-sm" onClick={onReset} disabled={!isLive}>↺ リセット</button>
+          {round && (
+            <button type="button" className="btn btn-secondary btn-sm" onClick={onEndRound} disabled={!isLive}>
+              締める
+            </button>
+          )}
         </span>
       </div>
+      <div className="u-round">
+        {round ? (
+          <>
+            <span className="u-round-title">「{round.title}」</span>
+            <span className="tiny muted">発動から {formatDuration((now - new Date(round.started_at).getTime()) / 1000)}</span>
+          </>
+        ) : (
+          <span className="tiny muted">タイトルを付けて発動すると、生徒が理解ボタンを押せるようになります</span>
+        )}
+      </div>
+      <form className="u-round-form" onSubmit={submit}>
+        <input
+          className="input"
+          type="text"
+          value={title}
+          maxLength={LIMITS.UNDERSTANDING_ROUND_TITLE_MAX}
+          placeholder="例：for文の書き方"
+          aria-label="理解度の確認のタイトル"
+          onChange={(e) => setTitle(e.target.value)}
+          disabled={!isLive}
+        />
+        <button type="submit" className="btn btn-primary btn-sm" disabled={!isLive || !trimmed}>
+          {round ? '次を発動' : '発動'}
+        </button>
+      </form>
       <div className="rows">
         {rows.map((r) => (
           <RowCells key={r.key} k={r.key} label={r.label} n={r.n} pct={pct(r.n)} />

@@ -82,6 +82,7 @@ export const LIMITS = Object.freeze({
   TAG_NAME_MAX: 30,                      // タグ1つの文字数（tags.name）
   TAGS_PER_LESSON_MAX: 10,               // 1授業のタグ数
   BODY_MAX: 1000,                        // チャット・質問の本文
+  UNDERSTANDING_ROUND_TITLE_MAX: 50,     // 理解度の区切りのタイトル（understanding_rounds.title・v4.7）
   PASSWORD_MIN: 8,                       // パスワード（文字数）
   PASSWORD_MAX_BYTES: 72,                // パスワード（UTF-8 のバイト数。bcrypt の上限）
   ICON_MAX_BYTES: 2 * 1024 * 1024,       // アイコン画像 2MB

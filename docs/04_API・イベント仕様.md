@@ -3,6 +3,7 @@
 > **この文書が分担間の「契約」。** ここに従えば各担当は独立して開発できる。
 > 変更したい場合は PM に相談 → 合意後にこの文書を更新してから実装する。
 > v4.1（2026-10-05）：クラス詳細・チャット履歴・理解度の取得 API、`lesson:started` / `understanding:reset` イベントを追加。出席の記録タイミング・復帰時の閾値判定・授業終了時の確定を明記。
+> v4.7（2026-12-14・トーンさん要望）：**理解度を区切りごとに集計**する。先生がタイトルを付けて区切りを発動し（`understanding:round_start`）、生徒はその区切りが開いている間だけ理解ボタンを押せる。区切りは次の発動・先生の「締める」（`understanding:round_end`）・授業終了で締まる。`understanding:reset`（送受信とも）を廃止し `understanding:round` に置き換え。`GET /lessons/:id/understanding` に `round`・`rounds`、`LessonDetail` に `understanding_round` を追加。授業結果画面はタイトルごとに表示する。DB は `understanding_rounds`・`understanding_reactions.round_id`（migration 004）。
 > v4.6（2026-11-10・トーンさん要望）：F-10 に `code:draft`（生徒の書きかけのコードを先生へリアルタイム転送）を追加。構文エラー中は保存・実行の結果に関係なく先生のグリッドを `syntax_error` のままにする。保存（コンパイルのみ）のラッパーを「Main.java を javac するだけ」に変更（Piston の Java は compile 段階が無く、旧ラッパーでは Main.java が一度もコンパイルされずに常に成功になっていた）。
 > v4.5（2026-10-31・トーンさん裁定）：**F-10 プログラミングモード**の契約を §7 に追加（モード切替・課題・保存／実行・コードスポットライト・Yjs 同期、エラーコード `RATE_LIMITED`／`RUNNER_UNAVAILABLE`／`NOT_CODING_MODE`）。10-29 班員テストの要望で `DELETE /api/questions/:id`（挙手の取り下げ）＋`question:cancelled`、`GET /lessons/:id/attention` の各要素に `pending:[{id,name}]` を追加。pending #9 → B（`LessonDetail.understanding_reset_at`）、#10 → A（members は先生のみのまま）。
 > v4.4（2026-10-08）：Office 資料（Word・Excel・PowerPoint）をアップロード時に PDF へ変換し、`FileInfo.preview_url` で資料パネルに表示する（別タブを開かずに見られるようにする）。
@@ -50,7 +51,7 @@
 | POST | /api/lessons/:id/start | 先生 | 開始。**同一クラスに live があれば 409 `ALREADY_LIVE`**。待機中（接続済み）の生徒を present で記録し、全員に `lesson:started` |
 | POST | /api/lessons/:id/end | 先生 | 終了（ended_at 記録）。**出席を出席／欠課の2値に確定**：退出中の生徒は今回分を累積に足し、閾値以上なら欠課・未満なら出席。一度も入室しなかったメンバーは欠課で記録（v4.1）。全員に `lesson:ended` |
 | PATCH | /api/lessons/:id | 先生 | `{away_timeout_min?, title?, tags?}` 閾値・タイトル・タグ変更。タイトル・タグは予定／終了済みの授業でも変更可（クラス詳細の「編集」） |
-| GET | /api/lessons/:id | 全員 | 授業情報 `{title, status, spotlight_user_id, understanding_reset_at, mode, active_task_id, code_spotlight_user_id, teacher:{...}}`（`LessonDetail`）。`understanding_reset_at` は pending #9 → B（v4.5）、`mode`・`active_task_id`・`code_spotlight_user_id` は F-10（§7・v4.5） |
+| GET | /api/lessons/:id | 全員 | 授業情報 `{title, status, spotlight_user_id, understanding_reset_at, understanding_round, mode, active_task_id, code_spotlight_user_id, teacher:{...}}`（`LessonDetail`）。`understanding_reset_at` は pending #9 → B（v4.5）、`mode`・`active_task_id`・`code_spotlight_user_id` は F-10（§7・v4.5） |
 
 ### 配信トークン（LiveKit）
 | メソッド | パス | 説明 |
@@ -90,9 +91,10 @@
 ### 理解リアクション
 | メソッド | パス | ロール | 説明 |
 |---|---|---|---|
-| GET | /api/lessons/:id/understanding | 先生 | `{current:{understood, confused, again, total}, totals:{understood, confused, again}}`。`current` は最後のリセット以降の**各生徒の最新1件**の集計（先生画面の再読込用）、`totals` は授業全体の送信回数（授業結果画面用）（v4.1） |
+| GET | /api/lessons/:id/understanding | 先生 | `{current:{understood, confused, again, total}, totals:{understood, confused, again}, round, rounds}`。`current` は**開いている区切りの各生徒の最新1件**の集計（区切りが無ければ 0 件。先生画面の再読込用）、`totals` は授業全体の送信回数、`round` は開いている区切り（`UnderstandingRound`・無ければ null）、`rounds` は全区切りの集計（`UnderstandingRoundSummary[]`・発動順。授業結果画面でタイトルごとに表示）（v4.1、v4.7 で `round`・`rounds` を追加） |
 
-> 送信は Socket の `understanding:send`、リセットは `understanding:reset`。
+> 送信は Socket の `understanding:send`、区切りの発動は `understanding:round_start`、締めは `understanding:round_end`（v4.7）。
+> `UnderstandingRound`＝`{id, title, started_at, ended_at}`。`UnderstandingRoundSummary`＝`{id, title, started_at, ended_at, understood, confused, again, total}`（各区切りの中で**各生徒の最新1件**を数える。`total` は押した生徒の人数）。区切り導入前の記録（`round_id` が NULL）があるときは先頭に `id:null`・タイトル「区切りなし」の行を足す。
 
 ### 質問
 | メソッド | パス | ロール | 説明 |
@@ -130,7 +132,8 @@
 |---|---|---|---|
 | `chat:message` | `{body?, file_id?}` | 全員 | 雑談チャット（テキスト or 添付） |
 | `understanding:send` | `{type}` | 生徒 | わかった／わからない／もう一度 |
-| `understanding:reset` | `{}` | 先生 | 理解度集計をリセット（`lessons.understanding_reset_at` を更新）（v4.1） |
+| `understanding:round_start` | `{title}` | 先生 | 理解度の区切りを発動する。`title` は 1〜`LIMITS.UNDERSTANDING_ROUND_TITLE_MAX`（50）文字（前後の空白は除く。空は 400）。開いている区切りは自動で締める。`lessons.understanding_reset_at` も更新。ack は `{round}`（v4.7。旧 `understanding:reset` を置き換え） |
+| `understanding:round_end` | `{}` | 先生 | 開いている区切りを締める。開いている区切りが無ければ 409 `CONFLICT`（v4.7） |
 | `question:raise` | `{}` | 生徒 | 挙手（質問ボタン）。REST の body 無し投稿と同義 |
 | `attention:respond` | `{check_id}` | 生徒 | 確認ボタン応答（REST でも可） |
 
@@ -138,8 +141,8 @@
 | イベント | ペイロード | 宛先 | 説明 |
 |---|---|---|---|
 | `chat:message` | `{id, user:{id,name,role,icon_url}, body, file?, created_at}` | 全員 | |
-| `understanding:update` | `{understood, confused, again, total}` | 先生 | リアルタイム集計（リセット以降の各生徒の最新1件） |
-| `understanding:reset` | `{}` | 全員 | リセットされた。生徒側は選択中のボタンを解除する（v4.1） |
+| `understanding:update` | `{understood, confused, again, total}` | 先生 | リアルタイム集計（開いている区切りの各生徒の最新1件。区切りの発動・締めの直後にも送る） |
+| `understanding:round` | `{round: UnderstandingRound\|null}` | 全員 | 区切りの発動・締め。生徒側は選択中のボタンを解除し、`null` なら理解ボタンを押せなくする（v4.7。旧 `understanding:reset` を置き換え） |
 | `question:new` | `{id, user?, body, is_anonymous, status, created_at}` | 全員（匿名時 user は先生のみ） | `status` は v4.3 で追加（REST の Question と同じ形） |
 | `question:answered` | `{id}` | 全員 | |
 | `question:cancelled` | `{id}` | 全員 | 挙手が取り下げられた（`DELETE /api/questions/:id`）。先生画面は挙手一覧・質問一覧から消す。生徒本人は「挙手中」表示を戻す（v4.5） |
@@ -179,7 +182,7 @@
 - **授業終了時の確定**：退出中のまま終了 → 累積が閾値未満なら出席、以上なら欠課になり、`away` の行が残らないこと
 - 一度も入室しなかったメンバーが、終了後に欠課（`joined_at` null）で記録されていること
 - 待機画面（`preparing`）で接続・切断しても出席が記録されないこと。開始時に `lesson:started` が届き、接続中の生徒が present になること
-- 理解度リセット後、`understanding:update` が 0 に戻り、生徒側のボタン選択が解除されること。`totals` はリセットしても減らないこと
+- 区切りが無いときの `understanding:send` が 409 になること。区切りを発動すると `understanding:round` が全員に届き、`understanding:update` が 0 に戻り、生徒側のボタン選択が解除されること。`totals` は区切りが変わっても減らないこと。`rounds` に区切りごとの集計がタイトル付きで並ぶこと（v4.7）
 - 途中入室した生徒が `GET /chat` で過去のチャットを取得できること
 - `GET /api/classes/:id` の `join_code` が生徒には含まれないこと
 - 資料を削除すると一覧から消え、ファイル本体も削除されること（アップロード者以外は 403）
@@ -213,7 +216,7 @@
 | `PATCH /lessons/:id/attention/auto` のレスポンス | `{interval_min}` |
 | `POST /lessons/:id/attendance/away` のレスポンス | `{status:"away"}` |
 | `POST /lessons/:id/attention` のステータス | 201 |
-| 受け付ける授業状態 | 質問・理解度・確認ボタンは `live` 中のみ（それ以外 409 `CONFLICT`）。理解度リセット・確認ボタンの応答も含む。ただし**質問の回答済み操作（`PATCH /questions/:id`）は `ended` でも可**（v4.3）。チャットは `ended` 以外（待機中の会話を許容） |
+| 受け付ける授業状態 | 質問・理解度・確認ボタンは `live` 中のみ（それ以外 409 `CONFLICT`）。理解度の区切りの発動・締め（v4.7）・確認ボタンの応答も含む。ただし**質問の回答済み操作（`PATCH /questions/:id`）は `ended` でも可**（v4.3）。チャットは `ended` 以外（待機中の会話を許容） |
 | Socket の ack | クライアント→サーバーの各イベントは任意で ack を受け取れる（成功 `{}`、失敗 `{error:{code,message}}`）。使わなくても動く |
 | 出席の複数タブ | 同じ生徒の接続が複数あるとき、最後の1本が切れたときだけ away |
 | 確認ボタンの自動発動（`interval_min`） | サーバーのメモリ保持（再起動で消える）。永続化は pending #3 |
