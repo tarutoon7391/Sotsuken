@@ -1,21 +1,34 @@
-// クラス一覧 — 担当：W5（デザイン：docs/design/04_クラス一覧）
+// クラス一覧 — 担当：W5（デザイン：docs/design/04_クラス一覧。2カラム案＝左にクラス、右に選んだクラスの中身）
+// API：GET /classes ／ 右側は GET /classes/:id, GET /classes/:id/lessons（どれも既存）
+//      作成 POST /classes ／ 参加 POST /classes/join
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { DEFAULTS, LIMITS, ROLES } from '@sotsuken/shared/constants';
+import { Link, useSearchParams } from 'react-router-dom';
+import { DEFAULTS, LESSON_STATUS, LIMITS, ROLES } from '@sotsuken/shared/constants';
 import { get, post } from '../../api/client.js';
 import RequireLogin, { useCurrentUser } from '../../components/shared/RequireLogin.jsx';
+import AppHeader from '../../components/shared/AppHeader.jsx';
 import Avatar from '../../components/shared/Avatar.jsx';
-import RoleBadge from '../../components/shared/RoleBadge.jsx';
 import useToast from '../../components/shared/useToast.jsx';
 import useEscape from '../../components/shared/useEscape.js';
-import { formatJoinCode } from '../../components/shared/format.js';
+import { formatDateTime, formatJoinCode } from '../../components/shared/format.js';
 import { APP_NAME } from '../auth/PasswordInput.jsx';
 import './classes.css';
 
+/** 右側に並べる「これからの授業」「最近の授業」の件数 */
+const PREVIEW_LESSON_COUNT = 3;
 
 /** 授業画面のパス（先生は teach、生徒は learn） */
 export function lessonPath(lessonId, role) {
   return `/lessons/${lessonId}/${role === ROLES.TEACHER ? 'teach' : 'learn'}`;
+}
+
+/** 最初に選ぶクラス：URL の ?class= → 授業中のクラス → 先頭 */
+function pickInitialClass(classes, wantedId) {
+  if (!classes.length) return null;
+  const wanted = classes.find((c) => String(c.id) === String(wantedId));
+  if (wanted) return wanted.id;
+  const live = classes.find((c) => c.live_lesson_id);
+  return (live || classes[0]).id;
 }
 
 export default function ClassListPage() {
@@ -28,12 +41,15 @@ export default function ClassListPage() {
 
 function ClassListBody() {
   const { user } = useCurrentUser();
-  const navigate = useNavigate();
   const isTeacher = user.role === ROLES.TEACHER;
+  const [searchParams, setSearchParams] = useSearchParams();
   const [classes, setClasses] = useState(null);
   const [loadError, setLoadError] = useState('');
   const [dialog, setDialog] = useState(null); // 'create' | 'join' | { created }
   const [toast, showToast] = useToast();
+
+  const wantedId = searchParams.get('class');
+  const selectedId = classes ? pickInitialClass(classes, wantedId) : null;
 
   function load() {
     get('/classes')
@@ -42,102 +58,85 @@ function ClassListBody() {
   }
   useEffect(load, []);
 
-  const live = (classes || []).filter((c) => c.live_lesson_id);
+  function select(id) {
+    setSearchParams({ class: String(id) }, { replace: true });
+  }
+
+  const openCreate = () => setDialog('create');
+  const openJoin = () => setDialog('join');
 
   return (
-    <div className="app classes-page">
-      <header className="app-header">
-        <Link className="hdr-brand" to="/classes">{APP_NAME}</Link>
-        <span className="hdr-spacer" />
-        {user.is_admin && <Link className="hdr-back" to="/admin/users">ユーザー管理</Link>}
-        <Link className="person" to="/me" title="プロフィール設定">
-          <Avatar user={user} />
-          <span className="person-name">{user.name}</span>
-          <RoleBadge role={user.role} />
-        </Link>
-      </header>
+    <div className="app classes-page class-list-page">
+      <AppHeader kicker={APP_NAME} title="クラス一覧" user={user}>
+        {user.is_admin && <Link className="btn btn-secondary btn-sm" to="/admin/users">ユーザー管理</Link>}
+      </AppHeader>
 
       <main className="app-main">
-        <div className="list-wrap">
-          <div className="list-head">
-            <div>
-              <h3>クラス一覧</h3>
-              <p className="sub">
-                {isTeacher ? 'クラスを作って参加コードを生徒に伝えましょう。授業中のクラスはここからすぐ入れます' : '授業中のクラスがあれば、ここからすぐ入れます'}
-              </p>
+        {loadError && <div className="form-alert" role="alert">{loadError}</div>}
+        {!classes && !loadError && <p className="muted">読み込み中…</p>}
+
+        {classes && classes.length === 0 && (
+          isTeacher ? (
+            <div className="empty">
+              <h4>最初のクラスを作成しましょう</h4>
+              <p>クラスを作ると参加コードが発行されます。生徒にコードを伝えると、そのクラスに参加できます。</p>
+              <button className="btn btn-primary btn-lg" onClick={openCreate}>＋ クラスを作成</button>
             </div>
-            {isTeacher ? (
-              <button className="btn btn-primary" onClick={() => setDialog('create')}>＋ クラスを作成</button>
-            ) : (
-              <button className="btn btn-primary" onClick={() => setDialog('join')}>参加コードで参加</button>
+          ) : (
+            <div className="empty">
+              <h4>先生から参加コードをもらって参加しましょう</h4>
+              <p>参加コードは「ABCD-2345」のような {DEFAULTS.JOIN_CODE_LENGTH} 桁の英数字です。先生に聞いてみてください。</p>
+              <button className="btn btn-primary btn-lg" onClick={openJoin}>参加コードで参加</button>
+            </div>
+          )
+        )}
+
+        {classes && classes.length > 0 && (
+          <div className="cl-layout">
+            <aside className="cl-sidebar" aria-label="クラス">
+              <div className="cl-sidebar-head">
+                <h6 className="section-label">クラス <span className="count">{classes.length}</span></h6>
+                {isTeacher ? (
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={openCreate}>＋ 作成</button>
+                ) : (
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={openJoin}>＋ 参加</button>
+                )}
+              </div>
+              <ul className="cl-list">
+                {classes.map((c) => {
+                  const selected = c.id === selectedId;
+                  return (
+                    <li key={c.id}>
+                      <button
+                        type="button"
+                        className={`cl-item${selected ? ' is-selected' : ''}`}
+                        aria-current={selected ? 'true' : undefined}
+                        onClick={() => select(c.id)}
+                      >
+                        <span className="cl-item-main">
+                          <span className="cl-item-name">{c.name}</span>
+                          <span className="cl-item-sub">
+                            {c.live_lesson_id ? '授業中' : isTeacher ? '' : c.teacher.name}
+                          </span>
+                        </span>
+                        {c.live_lesson_id && <span className="dot dot-live" aria-label="授業中" />}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </aside>
+
+            {selectedId && (
+              <ClassPreview
+                key={selectedId}
+                classId={selectedId}
+                user={user}
+                onCopied={() => showToast('参加コードをコピーしました')}
+              />
             )}
           </div>
-
-          {loadError && <div className="form-alert" role="alert">{loadError}</div>}
-          {!classes && !loadError && <p className="muted">読み込み中…</p>}
-
-          {live.length > 0 && (
-            <section className="live-section">
-              <h6 className="section-label"><span className="dot dot-live" />いま授業中</h6>
-              <div className="live-grid">
-                {live.map((c) => (
-                  <div key={c.id} className="card live-card">
-                    <div className="card-top">
-                      <div className="card-title">{c.name}</div>
-                      <span className="live-tag"><span className="dot dot-live" />授業中</span>
-                    </div>
-                    <div className="card-meta">
-                      <Avatar user={{ ...c.teacher, role: ROLES.TEACHER }} size={22} />
-                      <span className="person-name">{c.teacher.name}</span>
-                    </div>
-                    <div className="live-actions">
-                      <Link className="btn btn-primary" to={lessonPath(c.live_lesson_id, user.role)}>入室する</Link>
-                      <Link className="btn btn-ghost btn-sm" to={`/classes/${c.id}`}>クラス詳細</Link>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {classes && classes.length > 0 && (
-            <section>
-              <h6 className="section-label">すべてのクラス <span className="count">{classes.length}</span></h6>
-              <div className="class-grid">
-                {classes.map((c) => (
-                  <button key={c.id} type="button" className="card class-card" onClick={() => navigate(`/classes/${c.id}`)}>
-                    <div className="card-top">
-                      <div className="card-title">{c.name}</div>
-                      {c.live_lesson_id && <span className="live-tag"><span className="dot dot-live" />授業中</span>}
-                    </div>
-                    <div className="card-meta">
-                      <span className="person">
-                        <Avatar user={{ ...c.teacher, role: ROLES.TEACHER }} size={22} />
-                        <span className="person-name">{c.teacher.name}</span>
-                      </span>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {classes && classes.length === 0 && (
-            isTeacher ? (
-              <div className="empty">
-                <h4>最初のクラスを作成しましょう</h4>
-                <p>クラスを作ると参加コードが発行されます。生徒にコードを伝えると、そのクラスに参加できます。</p>
-                <button className="btn btn-primary btn-lg" onClick={() => setDialog('create')}>＋ クラスを作成</button>
-              </div>
-            ) : (
-              <div className="empty">
-                <h4>先生から参加コードをもらって参加しましょう</h4>
-                <p>参加コードは「ABCD-2345」のような {DEFAULTS.JOIN_CODE_LENGTH} 桁の英数字です。先生に聞いてみてください。</p>
-                <button className="btn btn-primary btn-lg" onClick={() => setDialog('join')}>参加コードで参加</button>
-              </div>
-            )
-          )}
-        </div>
+        )}
       </main>
 
       {dialog === 'create' && (
@@ -145,6 +144,7 @@ function ClassListBody() {
           onClose={() => setDialog(null)}
           onCreated={(created) => {
             setDialog({ created });
+            if (created.id) select(created.id);
             load();
           }}
         />
@@ -158,12 +158,116 @@ function ClassListBody() {
           onJoined={(joined) => {
             setDialog(null);
             showToast(joined && joined.name ? `「${joined.name}」に参加しました` : 'クラスに参加しました');
+            if (joined && joined.id) select(joined.id);
             load();
           }}
         />
       )}
       {toast}
     </div>
+  );
+}
+
+/** 右側：選んだクラスの中身（授業中なら入室、参加コード、これからの授業・最近の授業） */
+function ClassPreview({ classId, user, onCopied }) {
+  const isTeacher = user.role === ROLES.TEACHER;
+  const [cls, setCls] = useState(null);
+  const [lessons, setLessons] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let alive = true;
+    Promise.all([get(`/classes/${classId}`), get(`/classes/${classId}/lessons`)])
+      .then(([c, rows]) => {
+        if (!alive) return;
+        setCls(c);
+        setLessons(rows || []);
+      })
+      .catch((err) => alive && setError(err.message));
+    return () => {
+      alive = false;
+    };
+  }, [classId]);
+
+  if (error) return <section className="cl-detail"><div className="form-alert" role="alert">{error}</div></section>;
+  if (!cls || !lessons) return <section className="cl-detail"><p className="muted">読み込み中…</p></section>;
+
+  const live = lessons.find((l) => l.status === LESSON_STATUS.LIVE) || null;
+  const planned = lessons.filter((l) => l.status === LESSON_STATUS.PREPARING).slice(0, PREVIEW_LESSON_COUNT);
+  const done = lessons.filter((l) => l.status === LESSON_STATUS.ENDED).slice(0, PREVIEW_LESSON_COUNT);
+
+  function copyCode() {
+    if (navigator.clipboard) navigator.clipboard.writeText(formatJoinCode(cls.join_code)).catch(() => {});
+    onCopied();
+  }
+
+  return (
+    <section className="cl-detail" aria-label={cls.name}>
+      <div className="cl-detail-head">
+        <div className="cl-detail-title">
+          <h3>{cls.name}</h3>
+          <span className="person">
+            <Avatar user={{ ...cls.teacher, role: ROLES.TEACHER }} size={22} />
+            <span className="person-name">{cls.teacher.name}</span>
+          </span>
+        </div>
+        {isTeacher && cls.join_code && (
+          <div className="join-code">
+            <span className="join-code-label">参加コード</span>
+            <span className="join-code-value">{formatJoinCode(cls.join_code)}</span>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={copyCode}>コピー</button>
+          </div>
+        )}
+      </div>
+
+      {cls.live_lesson_id ? (
+        <div className="card cl-live">
+          <div className="cl-live-main">
+            <span className="live-tag"><span className="dot dot-live" />授業中</span>
+            <h4>{live ? live.title : '開催中の授業'}</h4>
+            {live && live.started_at && <span className="small muted">{formatDateTime(live.started_at)} 開始</span>}
+          </div>
+          <Link className="btn btn-primary btn-lg" to={lessonPath(cls.live_lesson_id, user.role)}>入室する</Link>
+        </div>
+      ) : (
+        <p className="cl-no-live muted">
+          {isTeacher ? 'いまは授業をしていません。授業の作成・開始はクラス詳細からできます' : 'いまは授業をしていません'}
+        </p>
+      )}
+
+      {planned.length > 0 && (
+        <div className="cl-block">
+          <h6 className="section-label">これからの授業</h6>
+          <ul className="cl-rows">
+            {planned.map((l) => (
+              <li key={l.id} className="cl-row">
+                <span className="cl-row-title">{l.title}</span>
+                <span className="cl-row-side small muted">準備中</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="cl-block">
+        <h6 className="section-label">最近の授業</h6>
+        {done.length === 0 ? (
+          <p className="small muted">まだ終わった授業はありません</p>
+        ) : (
+          <ul className="cl-rows">
+            {done.map((l) => (
+              <li key={l.id} className="cl-row">
+                <span className="cl-row-when small muted">{formatDateTime(l.started_at)}</span>
+                <span className="cl-row-title">{l.title}</span>
+                <span className="cl-row-side small muted">資料 {l.material_count || 0}件</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <Link className="btn btn-secondary" to={`/classes/${cls.id}`}>クラス詳細を開く →</Link>
+    </section>
   );
 }
 

@@ -89,7 +89,7 @@ function ClassDetailBody() {
   const noLessons = !tagFilter && lessons.length === 0;
 
   return (
-    <div className="app classes-page">
+    <div className="app classes-page class-detail-page">
       <header className="app-header">
         <div className="hdr-left">
           <Link className="hdr-back" to="/classes">← <span>クラス一覧へ戻る</span></Link>
