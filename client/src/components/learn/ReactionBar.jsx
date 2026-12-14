@@ -1,7 +1,8 @@
 // 理解リアクション3ボタン＋質問（挙手）ボタン — 担当：W4
 // props:
-//   selected:  'understood'|'confused'|'again'|null   選択中（understanding:reset で null に戻す）
+//   selected:  'understood'|'confused'|'again'|null   選択中（understanding:round で null に戻す）
 //   onReact:   (type) => void                         understanding:send
+//   disabled?: boolean                                理解度の区切りが開いていない（先生が発動するまで押せない・v4.7）
 //   hand:      boolean                                挙手中か
 //   onHand:    () => void                             挙手（question:raise）。挙手中に押すと取り下げ（DELETE /questions/:id）
 //   feedback:  string                                 ボタン下の一文
@@ -16,7 +17,7 @@ export const REACTIONS = [
   { type: UNDERSTANDING_TYPES.AGAIN, label: 'もう一度', cls: 'is-again' },
 ];
 
-export default function ReactionBar({ selected, onReact, hand, onHand, feedback, mobile = false }) {
+export default function ReactionBar({ selected, onReact, disabled = false, hand, onHand, feedback, mobile = false }) {
   // 押した瞬間だけ少し弾ませる
   const [flash, setFlash] = useState(null);
   useEffect(() => {
@@ -31,6 +32,7 @@ export default function ReactionBar({ selected, onReact, hand, onHand, feedback,
       type="button"
       className={`lr-react ${r.cls}${selected === r.type ? ' is-active' : ''}${flash === r.type ? ' is-flash' : ''}`}
       aria-pressed={selected === r.type}
+      disabled={disabled}
       onClick={() => {
         setFlash(r.type);
         onReact(r.type);

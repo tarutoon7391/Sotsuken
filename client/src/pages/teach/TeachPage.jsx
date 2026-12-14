@@ -3,8 +3,8 @@
 //      /lessons/:id/questions, /lessons/:id/files?kind=material, /lessons/:id/chat,
 //      POST /lessons/:id/start|end|attention|files, PATCH /lessons/:id/attention/auto, /questions/:id,
 //      GET /attention/:check_id, DELETE /files/:id, PUT /lessons/:id/spotlight（W3 putSpotlight）
-// Socket：understanding:update/reset, question:new/answered/raised, attention:update, attendance:update,
-//         spotlight:update, chat:message, lesson:started/ended（受信）／ chat:message, understanding:reset（送信）
+// Socket：understanding:update/round, question:new/answered/raised, attention:update, attendance:update,
+//         spotlight:update, chat:message, lesson:started/ended（受信）／ chat:message, understanding:round_start/round_end（送信）
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -81,7 +81,7 @@ function TeachBody() {
   const [attendance, setAttendance] = useState({}); // user_id → { status, away_total_sec, away_since }
   const [loadError, setLoadError] = useState('');
   const [understanding, setUnderstanding] = useState(EMPTY_UNDERSTANDING);
-  const [resetAt, setResetAt] = useState(null);
+  const [understandingRound, setUnderstandingRound] = useState(null); // 開いている理解度の区切り（v4.7）
   const [questions, setQuestions] = useState([]);
   const [materials, setMaterials] = useState([]);
   const [materialError, setMaterialError] = useState('');
@@ -158,7 +158,11 @@ function TeachBody() {
       })
       .catch((err) => alive && setLoadError(err.message)); // 授業が取れないと画面を出せない
     get(`/lessons/${lessonId}/understanding`)
-      .then((u) => alive && u && setUnderstanding(u.current))
+      .then((u) => {
+        if (!alive || !u) return;
+        setUnderstanding(u.current);
+        setUnderstandingRound(u.round || null);
+      })
       .catch(warn);
     get(`/lessons/${lessonId}/attention/auto`)
       .then((a) => alive && a && setAutoInterval(a.interval_min))
@@ -202,10 +206,10 @@ function TeachBody() {
     });
 
     socket.on(SERVER_EVENTS.UNDERSTANDING_UPDATE, (data) => setUnderstanding(data));
-    socket.on(SERVER_EVENTS.UNDERSTANDING_RESET, () => {
-      // 人数も含めて 0 に戻す（直後にサーバーから 0 件の understanding:update も届く）
+    socket.on(SERVER_EVENTS.UNDERSTANDING_ROUND, ({ round }) => {
+      // 区切りが変わったら人数も含めて 0 に戻す（直後にサーバーから新しい区切りの understanding:update も届く）
       setUnderstanding(EMPTY_UNDERSTANDING);
-      setResetAt(Date.now());
+      setUnderstandingRound(round || null);
     });
     socket.on(SERVER_EVENTS.QUESTION_NEW, (q) => {
       setQuestions((list) => mergeById(list, [{ status: QUESTION_STATUS.OPEN, ...q }]));
@@ -364,9 +368,17 @@ function TeachBody() {
     }
   }
 
-  function resetUnderstanding() {
-    const socket = connectLesson(lessonId);
-    socket.emit(CLIENT_EVENTS.UNDERSTANDING_RESET, {});
+  /** 理解度の区切りを発動（開いている区切りはサーバーが締める） */
+  function startUnderstandingRound(title) {
+    connectLesson(lessonId).emit(CLIENT_EVENTS.UNDERSTANDING_ROUND_START, { title }, (res) => {
+      if (res && res.error) showToast(res.error.message);
+    });
+  }
+
+  function endUnderstandingRound() {
+    connectLesson(lessonId).emit(CLIENT_EVENTS.UNDERSTANDING_ROUND_END, {}, (res) => {
+      if (res && res.error) showToast(res.error.message);
+    });
   }
 
   // ---- F-10 プログラミングモード
@@ -637,7 +649,13 @@ function TeachBody() {
               <button type="button" className="btn btn-primary btn-sm" onClick={startLesson} disabled={busy === 'start'}>▶ 授業を開始</button>
             </div>
           )}
-          <UnderstandingPanel summary={understanding} resetAt={resetAt} onReset={resetUnderstanding} isLive={isLive} />
+          <UnderstandingPanel
+            summary={understanding}
+            round={understandingRound}
+            onStartRound={startUnderstandingRound}
+            onEndRound={endUnderstandingRound}
+            isLive={isLive}
+          />
 
           {spotlightUser && (
             <div className="spot-banner">

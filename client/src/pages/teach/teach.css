@@ -71,6 +71,10 @@
 
 /* ---- 理解度パネル（主役） ---- */
 .teach-app .understand { flex: none; }
+.teach-app .understand .u-round { display: flex; align-items: baseline; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-2); }
+.teach-app .understand .u-round-title { font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: 15px; overflow-wrap: anywhere; }
+.teach-app .understand .u-round-form { display: flex; gap: var(--space-2); margin-bottom: var(--space-3); }
+.teach-app .understand .u-round-form .input { flex: 1; min-width: 0; }
 .teach-app .understand .rows { display: grid; grid-template-columns: 96px 1fr 60px 52px; gap: 6px 12px; align-items: center; }
 .teach-app .understand .u-label { font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: 15px; }
 .teach-app .understand .u-track { height: 22px; border-radius: var(--radius-md); background: var(--color-neutral-200); overflow: hidden; }

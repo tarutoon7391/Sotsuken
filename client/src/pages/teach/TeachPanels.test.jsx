@@ -8,7 +8,7 @@ vi.mock('../classes/ClassDetailPage.jsx', () => ({
   useArmed: () => [null, vi.fn()],
 }));
 
-const { AttentionBadge, AttentionPanel } = await import('./TeachPanels.jsx');
+const { AttentionBadge, AttentionPanel, UnderstandingPanel } = await import('./TeachPanels.jsx');
 
 const RESULT = {
   responded: [{ id: 11, name: '青木' }],
@@ -76,5 +76,32 @@ describe('AttentionBadge：生徒タイルのバッジ', () => {
     expect(container).toBeEmptyDOMElement();
     rerender(<AttentionBadge userId={99} result={RESULT} />);
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+// 理解度をタイトル付きの区切りごとに集計する（v4.7）
+describe('UnderstandingPanel：区切りの発動と締め', () => {
+  afterEach(() => cleanup());
+  const summary = { understood: 2, confused: 1, again: 0, total: 3 };
+
+  it('区切りが無いときはタイトルを入れるまで発動できず、入れて発動すると onStartRound にタイトルを渡す', () => {
+    const onStartRound = vi.fn();
+    render(<UnderstandingPanel summary={summary} round={null} onStartRound={onStartRound} onEndRound={vi.fn()} isLive />);
+    const btn = screen.getByRole('button', { name: '発動' });
+    expect(btn).toBeDisabled();
+    expect(screen.queryByRole('button', { name: '締める' })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('理解度の確認のタイトル'), { target: { value: '  for文  ' } });
+    fireEvent.click(btn);
+    expect(onStartRound).toHaveBeenCalledWith('for文');
+  });
+
+  it('区切りが開いているときはタイトルを出し、「締める」で onEndRound を呼ぶ', () => {
+    const onEndRound = vi.fn();
+    const round = { id: 5, title: 'while文', started_at: new Date().toISOString(), ended_at: null };
+    render(<UnderstandingPanel summary={summary} round={round} onStartRound={vi.fn()} onEndRound={onEndRound} isLive />);
+    expect(screen.getByText('「while文」')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '次を発動' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: '締める' }));
+    expect(onEndRound).toHaveBeenCalled();
   });
 });

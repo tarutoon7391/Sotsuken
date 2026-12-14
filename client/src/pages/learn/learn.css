@@ -107,6 +107,7 @@
 .lr-react.is-again { background: var(--color-neutral-100);  border-color: var(--color-neutral-200);  color: var(--color-neutral-900); }
 .lr-react.is-again:hover, .lr-react.is-again.is-active { background: var(--color-neutral-200); }
 .lr-react.is-again.is-active { border-color: var(--color-neutral-700); }
+.lr-react:disabled { opacity: .45; cursor: not-allowed; }
 .lr-hand {
   height: 64px; padding: 0 16px; border-radius: var(--radius-lg);
   border: 1px solid var(--color-neutral-400); background: transparent; color: var(--color-text);

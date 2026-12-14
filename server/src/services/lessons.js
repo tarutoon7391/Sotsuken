@@ -8,6 +8,7 @@ const { query, transaction } = require('../db/pool');
 const { ApiError } = require('../middleware/error');
 const { emitToLesson, emitToTeachers } = require('../sockets/io');
 const attendance = require('./attendance');
+const understanding = require('./understanding');
 
 /** LiveKit のルーム名（推測されにくいランダム文字列） */
 function generateRoomName() {
@@ -128,7 +129,10 @@ async function getLessonDetail(lessonId) {
   );
   const r = rows[0];
   if (!r) throw new ApiError(404, ERROR_CODES.NOT_FOUND, '授業が見つかりません');
-  const tags = await tagsByLesson([r.id]);
+  const [tags, understandingRound] = await Promise.all([
+    tagsByLesson([r.id]),
+    understanding.getOpenRound(r.id),
+  ]);
   return {
     id: r.id,
     class_id: r.class_id,
@@ -139,6 +143,8 @@ async function getLessonDetail(lessonId) {
     away_timeout_min: r.away_timeout_min,
     // 理解リアクションの最終リセット時刻（pending #9 → B・v4.5）。未リセットは null
     understanding_reset_at: r.understanding_reset_at ? new Date(r.understanding_reset_at).toISOString() : null,
+    // 開いている理解度の区切り。null なら生徒は理解ボタンを押せない（v4.7）
+    understanding_round: understandingRound,
     // F-10 プログラミングモード（v4.5）
     mode: r.mode,
     active_task_id: r.active_task_id,
@@ -199,6 +205,8 @@ async function endLesson(lessonId) {
       'UPDATE lessons SET status = ?, ended_at = UTC_TIMESTAMP() WHERE id = ?',
       [LESSON_STATUS.ENDED, lessonId]
     );
+    // 開いている理解度の区切りを締める（v4.7）
+    await understanding.closeOpenRound(lessonId, conn);
     // 出席を出席／欠課の2値に確定する（docs/03「判定SQL」3。同じトランザクション内）
     // 戻り値は状態が変わった生徒の一覧 [{user_id, status, away_total_sec}]（v4.3 裁定）
     return attendance.finalizeAttendance(lessonId, conn);

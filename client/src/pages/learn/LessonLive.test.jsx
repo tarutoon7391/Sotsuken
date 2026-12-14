@@ -43,13 +43,13 @@ const lesson = {
 };
 const me = { id: 2, name: '生徒', role: ROLES.STUDENT };
 
-function renderLive() {
+function renderLive(lessonProp = lesson) {
   return render(
     <MemoryRouter initialEntries={['/lessons/76/learn']}>
       <Routes>
         <Route
           path="/lessons/:id/learn"
-          element={<LessonLive lessonId={76} lesson={lesson} className="テストクラス" me={me} socket={null} connected mobile={false} />}
+          element={<LessonLive lessonId={76} lesson={lessonProp} className="テストクラス" me={me} socket={null} connected mobile={false} />}
         />
         <Route path="/lessons/:id/away" element={<div>退出中画面</div>} />
       </Routes>
@@ -100,5 +100,23 @@ describe('LessonLive：一時退出', () => {
     fireEvent.click(screen.getByRole('button', { name: '退出する' }));
     expect(await screen.findByText('一時退出できませんでした')).toBeInTheDocument();
     expect(screen.queryByText('退出中画面')).not.toBeInTheDocument();
+  });
+});
+
+// 理解度の区切り（v4.7）：先生が発動している間だけ理解ボタンを押せる
+describe('LessonLive：理解ボタンと区切り', () => {
+  afterEach(() => cleanup());
+
+  it('区切りが無いときは理解ボタンを押せず、案内を出す', async () => {
+    renderLive({ ...lesson, understanding_round: null });
+    expect(screen.getByRole('button', { name: 'わかった' })).toBeDisabled();
+    expect(screen.getByText('先生が理解度の確認を始めると押せます')).toBeInTheDocument();
+  });
+
+  it('区切りが開いているときは押せて、タイトルを出す', async () => {
+    const round = { id: 3, title: 'for文', started_at: new Date().toISOString(), ended_at: null };
+    renderLive({ ...lesson, understanding_round: round });
+    expect(screen.getByRole('button', { name: 'わかった' })).toBeEnabled();
+    expect(screen.getByText('「for文」の理解度を送れます')).toBeInTheDocument();
   });
 });

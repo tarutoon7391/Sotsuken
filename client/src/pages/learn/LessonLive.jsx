@@ -105,6 +105,12 @@ export default function LessonLive({ lessonId, lesson, className, me, socket, co
 
   // ---- 理解リアクション・挙手
   const [reaction, setReaction] = useState(null);
+  // 開いている理解度の区切り（v4.7）。null のあいだ理解ボタンは押せない
+  const [round, setRound] = useState(lesson.understanding_round || null);
+  const roundIdRef = useRef(round ? round.id : null);
+  useEffect(() => {
+    roundIdRef.current = round ? round.id : null;
+  }, [round]);
   const [raising, setRaising] = useState(false); // question:raise を送って ack 待ち
   // 挙手中かどうかは「自分の open の挙手（body=null）が質問一覧にあるか」で決める（先生が回答済みにすると解除）
   const myHand = questions.find(
@@ -152,7 +158,16 @@ export default function LessonLive({ lessonId, lesson, className, me, socket, co
     loadMaterials();
     loadQuestions();
     loadChat();
-  }, [connected, loadAttendance, loadMaterials, loadQuestions, loadChat]);
+    // 切れている間に区切りが変わっていても追いつけるように、開いている区切りを読み直す
+    get(`/lessons/${lessonId}`)
+      .then((l) => {
+        if (!l) return;
+        const next = l.understanding_round || null;
+        if (roundIdRef.current !== (next ? next.id : null)) setReaction(null);
+        setRound(next);
+      })
+      .catch(() => {}); // 読めなくても理解ボタン以外は動くので、次の再接続で読み直す
+  }, [connected, lessonId, loadAttendance, loadMaterials, loadQuestions, loadChat]);
 
   const loadOlderChat = useCallback(() => {
     if (!messages.length) return;
@@ -188,7 +203,11 @@ export default function LessonLive({ lessonId, lesson, className, me, socket, co
       [SERVER_EVENTS.QUESTION_CANCELLED]: ({ id }) => {
         setQuestions((prev) => prev.filter((q) => q.id !== id));
       },
-      [SERVER_EVENTS.UNDERSTANDING_RESET]: () => setReaction(null),
+      // 区切りの発動・締め：選択中のボタンを解除し、締められたら押せなくする
+      [SERVER_EVENTS.UNDERSTANDING_ROUND]: (payload) => {
+        setRound((payload && payload.round) || null);
+        setReaction(null);
+      },
       // 受け取った端末時刻を残す（カウントダウンは issued_at〜deadline_at の長さをここから数える）
       [SERVER_EVENTS.ATTENTION_CHECK]: (payload) => setCheck({ ...payload, receivedAt: Date.now() }),
       [SERVER_EVENTS.MATERIAL_ADDED]: (payload) => {
@@ -202,8 +221,13 @@ export default function LessonLive({ lessonId, lesson, className, me, socket, co
 
   // ---- 操作
   function sendReaction(type) {
-    if (!socket) return;
-    socket.emit(CLIENT_EVENTS.UNDERSTANDING_SEND, { type });
+    if (!socket || !round) return;
+    socket.emit(CLIENT_EVENTS.UNDERSTANDING_SEND, { type }, (res) => {
+      if (res && res.error) {
+        setReaction(null);
+        showToast(res.error.message, 'miss');
+      }
+    });
     setReaction(type);
     const r = REACTIONS.find((x) => x.type === type);
     showFeedback(`「${r ? r.label : type}」を送りました`);
@@ -392,9 +416,14 @@ export default function LessonLive({ lessonId, lesson, className, me, socket, co
     <ReactionBar
       selected={reaction}
       onReact={sendReaction}
+      disabled={!round}
       hand={hand}
       onHand={toggleHand}
-      feedback={feedback || (hand ? '挙手中です。もう一度押すと取り下げます' : '')}
+      feedback={
+        feedback ||
+        (hand ? '挙手中です。もう一度押すと取り下げます' : '') ||
+        (round ? `「${round.title}」の理解度を送れます` : '先生が理解度の確認を始めると押せます')
+      }
       mobile={mobile}
     />
   );

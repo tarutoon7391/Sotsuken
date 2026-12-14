@@ -104,13 +104,19 @@ async function main() {
   r = await S('GET', `/lessons/${lesson.id}/attendance/me`);
   ok('b. 開始で接続中の生徒が present', r.status === 200 && r.data.status === 'present', JSON.stringify(r.data));
 
-  // c. 理解ボタン → 先生の集計
+  // c. 先生が理解度の区切りを発動 → 理解ボタン → 先生の集計（v4.7）
+  const roundP = waitFor(sSock, 'understanding:round');
+  const zeroP = waitFor(tSock, 'understanding:update'); // 発動直後に先生へ 0 件の集計が届く
+  tSock.emit('understanding:round_start', { title: 'e2e の区切り' });
+  const roundEv = await roundP;
+  await zeroP;
+  ok('c. 区切りの発動で understanding:round が生徒に届く', roundEv && roundEv.round && roundEv.round.title === 'e2e の区切り', JSON.stringify(roundEv));
   const undP = waitFor(tSock, 'understanding:update');
   sSock.emit('understanding:send', { type: 'understood' });
   const und = await undP;
   ok('c. understanding:update が先生に届く（understood=1）', und && und.understood === 1 && und.total === 1, JSON.stringify(und));
   r = await T('GET', `/lessons/${lesson.id}/understanding`);
-  ok('c. GET understanding current/totals', r.status === 200 && r.data.current.understood === 1 && r.data.totals.understood === 1, JSON.stringify(r.data));
+  ok('c. GET understanding current/totals/rounds', r.status === 200 && r.data.current.understood === 1 && r.data.totals.understood === 1 && r.data.rounds.length === 1 && r.data.rounds[0].understood === 1, JSON.stringify(r.data));
 
   // d. 挙手・匿名質問 → 先生に表示、回答済み
   const raisedP = waitFor(tSock, 'question:raised');

@@ -32,6 +32,18 @@
 .result-page .bar-lost  .bar-fill { background: var(--color-accent-2); }
 .result-page .bar-again .bar-fill { background: var(--color-neutral-500); }
 .result-page .bar-num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--font-heading); font-weight: var(--font-heading-weight); }
+/* 理解度の区切りごとの集計（v4.7） */
+.result-page .u-rounds { display: flex; flex-direction: column; gap: var(--space-3); }
+.result-page .u-round-head { display: flex; align-items: baseline; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-1); }
+.result-page .u-round-name { font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: 15px; overflow-wrap: anywhere; }
+.result-page .u-round-total { margin-left: auto; }
+.result-page .u-stack { display: flex; height: 14px; background: var(--color-neutral-200); border-radius: var(--radius-md); overflow: hidden; }
+.result-page .u-seg { display: block; min-width: 2px; }
+.result-page .u-seg.bar-got   { background: var(--color-accent); }
+.result-page .u-seg.bar-lost  { background: var(--color-accent-2); }
+.result-page .u-seg.bar-again { background: var(--color-neutral-500); }
+.result-page .u-round-nums { display: flex; gap: var(--space-4); margin-top: var(--space-1); color: var(--color-neutral-700); }
+.result-page .u-round-nums strong { font-variant-numeric: tabular-nums; color: var(--color-text); }
 
 .result-page .timeline-slot {
   margin-top: var(--space-4); height: 160px; border-radius: var(--radius-md);

@@ -144,21 +144,48 @@ describeDb('確認ボタン・理解度・質問・チャット（DB）', () => 
   });
 
   describe('理解度', () => {
-    test('live でなければリセットは 409 で、understanding:reset を送らない', async () => {
-      await expect(understanding.reset(otherLessonId)).rejects.toMatchObject({ status: 409, code: 'CONFLICT' });
+    test('live でなければ区切りの発動は 409 で、understanding:round を送らない', async () => {
+      await expect(understanding.startRound(otherLessonId, '確認')).rejects.toMatchObject({ status: 409, code: 'CONFLICT' });
       expect(io.emitToLesson).not.toHaveBeenCalled();
     });
 
-    test('リセットで current が 0 になり、totals は減らない', async () => {
+    test('タイトルが空・長すぎるときは 400', async () => {
+      await expect(understanding.startRound(lessonId, '   ')).rejects.toMatchObject({ status: 400 });
+      await expect(understanding.startRound(lessonId, 'あ'.repeat(51))).rejects.toMatchObject({ status: 400 });
+    });
+
+    test('区切りが無いときの送信は 409', async () => {
+      await expect(understanding.send(lessonId, s1.id, 'understood')).rejects.toMatchObject({ status: 409, code: 'CONFLICT' });
+    });
+
+    test('区切りごとに各生徒の最新1件を数え、新しい区切りで current が 0 になる', async () => {
+      const r1 = await understanding.startRound(lessonId, 'for文');
+      expect(r1).toMatchObject({ title: 'for文', ended_at: null });
+      expect(io.emitToLesson).toHaveBeenCalledWith(lessonId, SERVER_EVENTS.UNDERSTANDING_ROUND, { round: r1 });
       await understanding.send(lessonId, s1.id, 'confused');
       await understanding.send(lessonId, s1.id, 'understood');
-      expect(await understanding.getCurrent(lessonId)).toMatchObject({ understood: 1, confused: 0, total: 1 });
-      await new Promise((r) => setTimeout(r, 1100)); // created_at が秒精度なので、リセットを次の秒にずらす
-      await understanding.reset(lessonId);
+      await understanding.send(lessonId, s2.id, 'confused');
+      expect(await understanding.getCurrent(lessonId)).toMatchObject({ understood: 1, confused: 1, total: 2 });
+
+      const r2 = await understanding.startRound(lessonId, 'while文');
+      expect(await understanding.getCurrent(lessonId)).toMatchObject({ total: 0 });
+      await understanding.send(lessonId, s1.id, 'again');
+
       const summary = await understanding.getSummary(lessonId);
-      expect(summary.current.total).toBe(0);
-      expect(summary.totals).toMatchObject({ understood: 1, confused: 1 });
-      expect(io.emitToLesson).toHaveBeenCalledWith(lessonId, SERVER_EVENTS.UNDERSTANDING_RESET, {});
+      expect(summary.round).toMatchObject({ id: r2.id, title: 'while文' });
+      expect(summary.totals).toMatchObject({ understood: 1, confused: 2, again: 1 });
+      expect(summary.rounds.map((r) => r.title)).toEqual(['for文', 'while文']);
+      expect(summary.rounds[0]).toMatchObject({ understood: 1, confused: 1, again: 0, total: 2 });
+      expect(summary.rounds[0].ended_at).not.toBeNull();
+      expect(summary.rounds[1]).toMatchObject({ understood: 0, confused: 0, again: 1, total: 1 });
+    });
+
+    test('締めると round が null になり、送信は 409', async () => {
+      await understanding.endRound(lessonId);
+      expect(io.emitToLesson).toHaveBeenCalledWith(lessonId, SERVER_EVENTS.UNDERSTANDING_ROUND, { round: null });
+      expect(await understanding.getOpenRound(lessonId)).toBeNull();
+      await expect(understanding.send(lessonId, s1.id, 'understood')).rejects.toMatchObject({ status: 409 });
+      await expect(understanding.endRound(lessonId)).rejects.toMatchObject({ status: 409 });
     });
   });
 
