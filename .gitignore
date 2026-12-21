@@ -9,3 +9,6 @@ client/dist/
 Thumbs.db
 # Claude Code の個人設定（チーム共有の settings.json はコミットする）
 .claude/settings.local.json
+# 負荷テストのアカウント・結果（scripts/loadtest/README.md）
+scripts/loadtest/.accounts.json
+scripts/loadtest/results/
