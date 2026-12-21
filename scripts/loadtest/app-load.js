@@ -244,6 +244,7 @@ const CSV_HEAD = 'time,elapsed_min,target,connected,teacher_connected,chat_teach
 fs.writeFileSync(csvPath, CSV_HEAD + '\n');
 let target = 0;
 const intervals = [];
+let lastReportAt = 0;
 
 function settleChatMissing() {
   const now = performance.now();
@@ -291,6 +292,7 @@ function report() {
   intervals.push({ ...row, detail: snap });
   cur.reset();
   loopLagMax = 0;
+  lastReportAt = Date.now();
   return row;
 }
 
@@ -317,7 +319,7 @@ async function finish(reason) {
   if (stopping) return;
   stopping = true;
   timers.forEach(clearInterval);
-  report();
+  if (Date.now() - lastReportAt > 5000) report(); // 直前に記録したばかりなら空の行を足さない
   if (lessonId) await T('POST', `/lessons/${lessonId}/end`).catch(() => {});
   for (const b of bots) if (b.sock) b.sock.disconnect();
   if (teacherSock) teacherSock.disconnect();

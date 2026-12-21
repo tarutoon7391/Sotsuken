@@ -56,10 +56,18 @@ class Stats {
   }
 }
 
+/** 接続先が NO_PROXY に入っているか（localhost など） */
+function bypassProxy(base) {
+  const host = new URL(base).hostname;
+  const list = String(process.env.NO_PROXY || process.env.no_proxy || '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (['localhost', '127.0.0.1', '::1'].includes(host)) return true;
+  return list.some((p) => (p.startsWith('.') || p.startsWith('*.') ? host.endsWith(p.replace(/^\*/, '')) : host === p));
+}
+
 /** HTTPS_PROXY があり https-proxy-agent が入っていれば、それ経由で WebSocket をつなぐ（無ければ直接） */
-function proxyAgent() {
+function proxyAgent(base) {
   const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
-  if (!proxy) return undefined;
+  if (!proxy || bypassProxy(base)) return undefined;
   try {
     const { HttpsProxyAgent } = require('https-proxy-agent');
     return new HttpsProxyAgent(proxy);
@@ -119,11 +127,13 @@ function connectSocket(base, cookie, lessonId, opts = {}) {
       reconnectionDelay: 1000,
       reconnectionDelayMax: 5000,
       timeout: 20000,
-      agent: proxyAgent(),
+      agent: proxyAgent(base),
     });
-    const t = setTimeout(() => { s.close(); reject(new Error('接続タイムアウト')); }, 30000);
+    let lastError = '';
+    const t = setTimeout(() => { s.close(); reject(new Error(`接続タイムアウト（${lastError || '応答なし'}）`)); }, 30000);
     s.once('connect', () => { clearTimeout(t); resolve(s); });
-    s.once('connect_error', (e) => {
+    s.on('connect_error', (e) => {
+      lastError = e && e.message;
       if (opts.reconnection === false) { clearTimeout(t); reject(e); }
     });
   });
