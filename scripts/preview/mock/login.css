@@ -117,13 +117,13 @@ html, body { height: 100%; }
 /* — 案5 — */
 .v5 { flex-direction: column; align-items: center; }
 .v5-band {
-  width: 100%; height: 400px; padding-top: 84px; text-align: center;
+  width: 100%; height: 470px; padding-top: 120px; text-align: center;
   background: var(--color-accent); color: var(--mock-white);
 }
 .v5-band .logo { margin: 0 auto 16px; }
 .v5-band h1 { font-size: 44px; margin: 0 0 6px; }
 .v5-band p { margin: 0; font-size: 15px; opacity: .9; }
-.v5-card { margin-top: -120px; }
+.v5-card { margin-top: -130px; }
 
 /* — 案6 — */
 .v6 {
@@ -146,13 +146,13 @@ html, body { height: 100%; }
 .v7-paper { width: 1120px; }
 .v7-mast { border-top: 4px solid var(--color-text); border-bottom: 1px solid var(--color-text); padding: 10px 0 14px; text-align: center; }
 .v7-meta { display: flex; justify-content: space-between; font-size: 12px; border-bottom: 1px solid var(--color-divider); padding-bottom: 8px; margin-bottom: 10px; }
-.v7-mast h1 { font-size: 72px; margin: 0; letter-spacing: .2em; }
+.v7-mast h1 { font-size: 72px; margin: 0; letter-spacing: .2em; padding-left: .2em; }
 .v7-cols { display: grid; grid-template-columns: 1fr 400px; gap: 48px; margin-top: 32px; align-items: start; }
 .v7 .kicker { margin: 0; color: var(--color-accent-700); font-size: 12px; letter-spacing: .1em; }
 .v7-lead h2 { font-size: 44px; line-height: 1.25; margin: 6px 0 24px; }
 .v7-3col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; border-top: 1px solid var(--color-divider); padding-top: 16px; }
 .v7-3col h3 { font-size: 16px; margin: 0 0 6px; }
-.v7-3col p { font-size: 13px; margin: 0; color: var(--color-neutral-800); }
+.v7-3col p { font-size: 14px; line-height: 1.7; margin: 0; color: var(--color-neutral-800); }
 .v7-form { border: 1px solid var(--color-text); padding: 28px; background: var(--color-neutral-100); }
 .v7-form > h3 { font-size: 20px; margin: 0 0 20px; padding-bottom: 10px; border-bottom: 1px solid var(--color-divider); }
 
@@ -179,8 +179,8 @@ html, body { height: 100%; }
 /* — 案9 — */
 .v9 { position: relative; overflow: hidden; align-items: center; justify-content: center; }
 .v9-bg {
-  position: absolute; left: -30px; bottom: -70px; white-space: nowrap; line-height: 1;
-  font-size: 400px; font-weight: 800; color: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  position: absolute; left: 50%; bottom: -60px; transform: translateX(-50%); white-space: nowrap; line-height: 1;
+  font-size: 340px; font-weight: 800; color: color-mix(in srgb, var(--color-accent) 10%, transparent);
 }
 .v9-wrap { position: relative; display: flex; align-items: center; gap: 120px; }
 .v9-copy h1 { font-size: 64px; margin: 0 0 12px; color: var(--color-accent-700); }
