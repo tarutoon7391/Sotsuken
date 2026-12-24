@@ -307,3 +307,51 @@ html, body { height: 100%; }
 .v20-left .v2-inner ul { font-size: 14px; }
 .v20-right { flex: 1; display: flex; align-items: center; justify-content: center; }
 .formbox.sm { width: 360px; }
+
+/* ============================================================
+   3回目：案8（黒板風）を案2・案6と組み合わせた5案
+   ============================================================ */
+:root { --mock-board-green: #234f3e; } /* 案24だけで使う深緑（採用するなら broadsheet.css に変数を足す） */
+.v8x { align-items: stretch; }
+
+/* — 案21 — */
+.v21-board {
+  flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
+  background: var(--color-accent-900); color: var(--color-neutral-100);
+}
+.v21-inner { width: 460px; }
+.v21-inner h1 { font-size: 72px; margin: 0; letter-spacing: .08em; font-weight: 500; }
+.chalk-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; font-size: 15px; }
+.chalk-list li::before {
+  content: ""; display: inline-block; width: 14px; height: 3px; border-radius: 2px;
+  background: var(--color-process-yellow); margin-right: 12px; vertical-align: middle;
+}
+
+/* — 案22 — */
+.v22 .v8-board {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-neutral-100) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-neutral-100) 9%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* — 案23 — */
+.v23 .v8-board, .v23 .v8-board h1 { font-family: "Zen Kurenaido", var(--font-body); }
+.v23 .v8-inner h1 { font-size: 100px; font-weight: 400; }
+.v23 .v8-sub { font-size: 24px; }
+.v23 .v8-note { font-size: 20px; }
+.v23 .v8-date { font-size: 18px; }
+
+/* — 案24 — */
+.v24 .v8-board { background: var(--mock-board-green); }
+
+/* — 案25 — */
+.v25 { align-items: center; justify-content: center; }
+.v25-board {
+  flex: 1.15; position: relative; display: flex; align-items: center; justify-content: center;
+  background: var(--color-accent-900); color: var(--color-neutral-100);
+  border: 12px solid var(--color-neutral-700);
+}
+.v25 .v8-inner h1 { font-size: 60px; }
+.v25 .v8-sub { font-size: 16px; margin-bottom: 28px; }
+.v25 .v8-note { font-size: 14px; }
