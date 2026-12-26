@@ -16,7 +16,8 @@ const STUDENTS = [
   '中村 美月', '西田 颯太',
 ].map((name, i) => ({ login_id: `demo_student${i + 1}`, name }));
 
-// クラスと授業（days は何日前か。status が ended のものだけ出席・理解度・質問・チャットを入れる）
+// クラスと授業（days は何日前か。status が ended のものに出席・理解度・質問・チャットを入れる。
+// live は「25分前に始まって、いま授業中」の状態を作る：授業中の画面を撮るため）
 const CLASSES = [
   {
     name: '情報処理 2年A組', join_code: 'KM7P2XQ4', teacher: 0, members: 12,
@@ -33,6 +34,7 @@ const CLASSES = [
     name: 'プログラミング基礎（Java）', join_code: 'T4WH9RBN', teacher: 0, members: 9,
     tags: ['Java', '演習'],
     lessons: [
+      { title: '第9回 メソッドの基本', status: 'live', tags: ['Java'], rounds: ['メソッドの定義', '引数と戻り値'] },
       { title: '第8回 配列とfor文', status: 'ended', days: 2, tags: ['Java', '演習'], rounds: ['配列の宣言', '拡張for文'] },
       { title: '第7回 条件分岐', status: 'ended', days: 9, tags: ['Java'], rounds: ['if文', 'switch文'] },
     ],
@@ -55,6 +57,54 @@ const CLASSES = [
 
 const QUESTIONS = ['ここの書き方は試験でも同じですか？', 'もう一度、最初の例を見せてほしいです', null, '別のやり方でも正解になりますか？'];
 const CHATS = ['よろしくお願いします', '画面、見えています', 'いまの所、もう一度お願いします', 'できました！', 'ありがとうございました'];
+
+function minutesAgo(min) {
+  return new Date(Date.now() - min * 60 * 1000);
+}
+
+// いま授業中の授業に入れるデータ：出席（1人は一時退出中・最後の1人は未入室）、
+// 閉じた区切り1つ＋開いている区切り1つ、質問（未回答2件）、チャット
+async function seedLive(conn, lessonId, members, teacherId, rounds) {
+  for (let i = 0; i < members.length - 1; i += 1) {
+    const away = i === 3;
+    await conn.execute(
+      `INSERT INTO attendance (lesson_id, user_id, status, joined_at, away_since, away_total_sec, updated_at, note)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [lessonId, members[i], away ? 'away' : 'present', minutesAgo(24 - (i % 3)),
+        away ? minutesAgo(2) : null, i === 5 ? 80 : 0, minutesAgo(1), null]
+    );
+  }
+  for (let r = 0; r < rounds.length; r += 1) {
+    const open = r === rounds.length - 1;
+    const rStart = open ? minutesAgo(4) : minutesAgo(18);
+    const [rr] = await conn.execute(
+      'INSERT INTO understanding_rounds (lesson_id, title, started_at, ended_at) VALUES (?, ?, ?, ?)',
+      [lessonId, rounds[r], rStart, open ? null : minutesAgo(8)]
+    );
+    for (let i = 0; i < members.length - 1; i += 1) {
+      if (open && i % 3 === 2) continue; // まだ押していない生徒
+      const k = (i + r * 3) % 6;
+      const type = k === 1 ? 'confused' : (k === 4 ? 'again' : 'understood');
+      await conn.execute(
+        'INSERT INTO understanding_reactions (lesson_id, user_id, round_id, type, created_at) VALUES (?, ?, ?, ?, ?)',
+        [lessonId, members[i], rr.insertId, type, minutesAgo(open ? 2 : 10)]
+      );
+    }
+  }
+  for (let i = 0; i < 3; i += 1) {
+    await conn.execute(
+      'INSERT INTO questions (lesson_id, user_id, body, is_anonymous, status, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      [lessonId, members[(i * 2) % members.length], QUESTIONS[[0, 1, 3][i]], i === 1 ? 1 : 0,
+        i === 0 ? 'answered' : 'open', minutesAgo(15 - i * 5)]
+    );
+  }
+  for (let i = 0; i < 4; i += 1) {
+    await conn.execute(
+      'INSERT INTO chat_messages (lesson_id, user_id, body, created_at) VALUES (?, ?, ?, ?)',
+      [lessonId, i === 0 ? teacherId : members[(i * 3) % members.length], CHATS[i], minutesAgo(23 - i * 6)]
+    );
+  }
+}
 
 function daysAgo(days, hour, min = 0) {
   const d = new Date();
@@ -117,7 +167,8 @@ async function run() {
       for (const l of c.lessons) {
         lessonNo += 1;
         const ended = l.status === 'ended';
-        const startedAt = ended ? daysAgo(l.days, 1, 0) : null;          // 10:00 JST
+        const live = l.status === 'live';
+        const startedAt = ended ? daysAgo(l.days, 1, 0) : (live ? minutesAgo(25) : null); // 10:00 JST
         const endedAt = ended ? daysAgo(l.days, 2, 30) : null;           // 11:30 JST
         const [lr] = await conn.execute(
           `INSERT INTO lessons (class_id, title, room_name, status, started_at, ended_at, created_at)
@@ -129,6 +180,7 @@ async function run() {
         for (const t of l.tags || []) {
           await conn.execute('INSERT INTO lesson_tags (lesson_id, tag_id) VALUES (?, ?)', [lessonId, tagIds[t]]);
         }
+        if (live) await seedLive(conn, lessonId, members, teacherIds[c.teacher], l.rounds || []);
         if (!ended) continue;
 
         // 出席：ほぼ出席、1人だけ一時退出が長めの出席、1人欠課
