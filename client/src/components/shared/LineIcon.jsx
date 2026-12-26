@@ -26,6 +26,9 @@ export function CalendarIcon(props) {
 export function ClockIcon(props) {
   return <Base {...props}><circle cx="8" cy="8" r="6" /><path d="M8 4.5V8l2.5 1.5" /></Base>;
 }
+export function CheckCircleIcon(props) {
+  return <Base {...props}><circle cx="8" cy="8" r="6" /><path d="m5.3 8.2 1.9 1.9 3.6-3.9" /></Base>;
+}
 export function ClipIcon(props) {
   return <Base {...props}><path d="M13 7.5 8 12.5a3 3 0 0 1-4.2-4.2l5.4-5.4a2 2 0 0 1 2.8 2.8L6.7 11a1 1 0 0 1-1.4-1.4L10 5" /></Base>;
 }

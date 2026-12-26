@@ -268,15 +268,11 @@
   max-width: 1100px; width: 100%; margin: 0 auto; padding: var(--space-4) var(--space-6) 80px;
   box-sizing: border-box;
 }
-.lr-wait-msg { display: flex; flex-direction: column; align-items: stretch; }
-/* 左：黒板に「お待ちください」と授業名を書く */
-.lr-wait-board { min-height: 260px; display: flex; align-items: center; justify-content: center; }
-.lr-wait-board-inner { display: flex; flex-direction: column; align-items: center; text-align: center; padding: var(--space-8) var(--space-6) var(--space-6); min-width: 0; }
-.lr-wait-title { font-family: inherit; font-weight: 400; font-size: 30px; line-height: 1.4; letter-spacing: .06em; margin: var(--space-3) 0 0; }
-.lr-wait-lesson { margin: var(--space-3) 0 0; font-size: 19px; color: var(--color-chalk-yellow); overflow-wrap: anywhere; }
-.lr-wait-sub { font-size: 14px; color: var(--color-neutral-700); margin: var(--space-4) 0; }
+.lr-wait-msg { display: flex; flex-direction: column; align-items: flex-start; padding: var(--space-8) var(--space-6); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-sm); }
+.lr-wait-title { font-size: 30px; margin: var(--space-3) 0 var(--space-2); }
+.lr-wait-sub { font-size: 14px; color: var(--color-neutral-700); margin-bottom: var(--space-6); }
 .lr-wait-loader { display: inline-flex; gap: 6px; height: 10px; }
-.lr-wait-loader span { width: 8px; height: 8px; border-radius: 50%; background: var(--color-chalk); animation: lr-dots 1.6s ease-in-out infinite; }
+.lr-wait-loader span { width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent); animation: lr-dots 1.6s ease-in-out infinite; }
 .lr-wait-loader span:nth-child(2) { animation-delay: .2s; }
 .lr-wait-loader span:nth-child(3) { animation-delay: .4s; }
 @media (prefers-reduced-motion: reduce) { .lr-wait-loader span { animation: none; opacity: .7; } }
@@ -304,11 +300,9 @@
 .lr-started-title { font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: 28px; }
 .lr-started-sub { font-size: 14px; color: var(--color-neutral-700); }
 .lr-wait-page.is-mobile .lr-wait-grid { grid-template-columns: 1fr; gap: var(--space-6); align-items: start; align-content: start; padding: var(--space-2) 14px var(--space-4); }
-.lr-wait-page.is-mobile .lr-wait-msg { order: 2; }
+.lr-wait-page.is-mobile .lr-wait-msg { order: 2; padding: var(--space-6) var(--space-4); }
 .lr-wait-page.is-mobile .lr-wait-cam { order: 1; }
 .lr-wait-page.is-mobile .lr-wait-title { font-size: 22px; }
-.lr-wait-page.is-mobile .lr-wait-board { min-height: 200px; }
-.lr-wait-page.is-mobile .lr-wait-lesson { font-size: 16px; }
 .lr-wait-page.is-mobile .lr-wait-sub { margin-bottom: var(--space-4); }
 .lr-wait-page.is-mobile .lr-wait-info > div { grid-template-columns: 52px 1fr; }
 
