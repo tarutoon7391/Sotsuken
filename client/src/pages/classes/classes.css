@@ -182,6 +182,8 @@
   .class-detail-page .cd-cols { grid-template-columns: 1fr; }
   .class-detail-page .cd-members { display: none; }
   .classes-page .members-dropdown { display: flex; }
+  /* 右上に固定した「メンバー」ボタンが黒板の上の縁に重ならないよう、黒板を少し下げる */
+  .class-detail-page .detail-wrap { margin-top: var(--space-8); }
 }
 @media (max-width: 800px) {
   .classes-page .members-dropdown { right: 14px; }
