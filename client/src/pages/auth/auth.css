@@ -111,20 +111,31 @@
   flex: 1;
   display: flex;
   justify-content: center;
-  padding: var(--space-6) var(--space-4) 96px;
+  padding: var(--space-8) var(--space-4) 96px;
 }
-.me-panel {
-  width: min(480px, 100%);
+.me-wrap {
+  width: min(760px, 100%);
   display: flex;
   flex-direction: column;
+  gap: var(--space-4);
+}
+/* — 枠：左にアイコン、右に表示名とロール（PC幅の余白を埋める） — */
+.me-card {
+  display: grid;
+  grid-template-columns: 220px 1fr;
   gap: var(--space-8);
+  padding: var(--space-8);
+  background: var(--color-neutral-100);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-lg);
 }
 .me-section { display: flex; flex-direction: column; }
+.me-fields { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
 
-/* — アイコン（現在のプレビュー＋画像を選ぶ） — */
-.icon-row { display: flex; align-items: center; gap: var(--space-4); }
-.icon-actions { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
-.icon-actions .btn { align-self: flex-start; }
+/* — アイコン（現在のプレビュー＋画像を選ぶ）：左の列に縦に並べる — */
+.icon-row { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; }
+.icon-actions { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); min-width: 0; }
+.icon-actions .field-hint { margin-top: 0; }
 .icon-actions .field-error { margin-top: 0; }
 
 /* — ロール（変更不可） — */
@@ -132,20 +143,24 @@
 .role-row .tag { font-size: 12px; padding: 4px 12px; }
 .role-note { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--color-neutral-700); }
 
-/* — 保存／ログアウト — */
-.me-actions { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
-.me-actions .btn-logout { font-size: 13px; color: var(--color-neutral-700); }
-.me-actions .btn-logout:hover { color: var(--color-accent-2-700); background: var(--color-accent-2-100); }
-.me-actions .btn-admin { font-size: 13px; }
+/* — 保存（枠の右下）／ログアウト（枠の外。区切り線で離す） — */
+.me-actions { display: flex; justify-content: flex-end; margin-top: auto; }
+.me-actions .btn-save { min-width: 120px; }
+.me-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  margin-top: var(--space-4); padding-top: var(--space-4);
+  border-top: 1px solid var(--color-divider);
+}
+.me-foot .btn-logout { font-size: 13px; color: var(--color-neutral-700); }
+.me-foot .btn-logout:hover { color: var(--color-accent-2-700); background: var(--color-accent-2-100); border-color: var(--color-accent-2-300); }
+.me-foot .btn-admin { font-size: 13px; }
 
-
-
+/* 幅が狭いとき：枠の中を1列にする */
+@container app (max-width: 640px) {
+  .me-card { grid-template-columns: 1fr; gap: var(--space-6); padding: var(--space-4); }
+}
 @container app (max-width: 480px) {
   .me-main { padding: var(--space-4) var(--space-4) 96px; }
-  .me-panel { gap: var(--space-6); }
-  .icon-row { flex-direction: column; align-items: center; text-align: center; }
-  .icon-actions { align-items: center; }
-  .icon-actions .btn { align-self: center; }
   .app-header .header-title { font-size: 16px; }
   .app-header .person-name { display: none; }
   .back-link { padding: 0; width: 36px; height: 36px; }

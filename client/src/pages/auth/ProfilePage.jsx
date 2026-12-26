@@ -12,6 +12,26 @@ import './auth.css';
 
 const ICON_MIMES = ['image/png', 'image/jpeg'];
 
+/** 鍵のアイコン（線画の SVG。絵文字は OS で見た目が変わるので使わない） */
+function LockIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="5" y="11" width="14" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </svg>
+  );
+}
+
 export default function ProfilePage() {
   return (
     <RequireLogin>
@@ -29,6 +49,8 @@ function ProfileBody() {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const fileRef = useRef(null);
+  // 表示名を変えたときだけ保存できるようにする（変えていないのに押せると、保存されたか分かりにくい）
+  const dirty = name.trim() !== user.name;
 
   async function handleIcon(e) {
     const file = e.target.files && e.target.files[0];
@@ -98,60 +120,71 @@ function ProfileBody() {
       </header>
 
       <main className="me-main">
-        <form className="me-panel" onSubmit={handleSave} noValidate>
+        <div className="me-wrap">
           {message && <div className="form-ok" role="status">{message}</div>}
 
-          <section className="me-section">
-            <h6 className="section-label">アイコン</h6>
-            <div className="icon-row">
-              <Avatar user={user} size={120} />
-              <div className="icon-actions">
-                <input ref={fileRef} type="file" accept={ICON_MIMES.join(',')} hidden onChange={handleIcon} />
-                <button className="btn btn-secondary" type="button" onClick={() => fileRef.current.click()}>
-                  画像を選ぶ
+          {/* 枠の中：左にアイコン、右に表示名とロール */}
+          <form className="me-card" onSubmit={handleSave} noValidate>
+            <section className="me-section me-icon">
+              <h6 className="section-label">アイコン</h6>
+              <div className="icon-row">
+                <Avatar user={user} size={120} />
+                <div className="icon-actions">
+                  <input ref={fileRef} type="file" accept={ICON_MIMES.join(',')} hidden onChange={handleIcon} />
+                  <button className="btn btn-secondary" type="button" onClick={() => fileRef.current.click()}>
+                    画像を選ぶ
+                  </button>
+                  <div className="field-hint">JPG・PNG。{formatBytes(LIMITS.ICON_MAX_BYTES)}までです</div>
+                  {iconError && <div className="field-error" role="alert">{iconError}</div>}
+                </div>
+              </div>
+            </section>
+
+            <div className="me-fields">
+              <section className="me-section">
+                <h6 className="section-label">表示名</h6>
+                <div className="field">
+                  <input
+                    className="input"
+                    aria-label="表示名"
+                    type="text"
+                    autoComplete="nickname"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    aria-invalid={nameError ? 'true' : undefined}
+                  />
+                  <div className="field-error">{nameError}</div>
+                </div>
+              </section>
+
+              <section className="me-section">
+                <h6 className="section-label">ロール</h6>
+                <div className="role-row">
+                  <RoleBadge role={user.role} />
+                  <span className="role-note"><LockIcon /> ロールは登録後に変更できません</span>
+                </div>
+              </section>
+
+              <div className="me-actions">
+                <button className="btn btn-primary btn-save" type="submit" disabled={!dirty || busy}>
+                  {busy ? '保存中…' : '保存'}
                 </button>
-                <div className="field-hint">JPG・PNG。{formatBytes(LIMITS.ICON_MAX_BYTES)}までです</div>
-                {iconError && <div className="field-error" role="alert">{iconError}</div>}
               </div>
             </div>
-          </section>
+          </form>
 
-          <section className="me-section">
-            <h6 className="section-label">表示名</h6>
-            <div className="field">
-              <input
-                className="input"
-                aria-label="表示名"
-                type="text"
-                autoComplete="nickname"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                aria-invalid={nameError ? 'true' : undefined}
-              />
-              <div className="field-error">{nameError}</div>
-            </div>
-          </section>
-
-          <section className="me-section">
-            <h6 className="section-label">ロール</h6>
-            <div className="role-row">
-              <RoleBadge role={user.role} />
-              <span className="role-note">🔒 ロールは登録後に変更できません</span>
-            </div>
-          </section>
-
-          <div className="me-actions">
-            <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={busy}>
-              {busy ? '保存中…' : '保存'}
-            </button>
-            <button className="btn btn-ghost btn-logout" type="button" onClick={handleLogout}>
+          {/* ログアウトは保存と押し間違えないよう、枠の外に区切って置く */}
+          <div className="me-foot">
+            {user.is_admin ? (
+              <Link className="btn btn-ghost btn-admin" to="/admin/users">ユーザー管理</Link>
+            ) : (
+              <span />
+            )}
+            <button className="btn btn-secondary btn-logout" type="button" onClick={handleLogout}>
               ログアウト
             </button>
-            {user.is_admin && (
-              <Link className="btn btn-ghost btn-admin" to="/admin/users">ユーザー管理</Link>
-            )}
           </div>
-        </form>
+        </div>
       </main>
     </div>
   );
