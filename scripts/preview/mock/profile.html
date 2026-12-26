@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>マナビバ</title>
+  <!-- プロフィール設定（PC幅）の「寂しさ」を埋める案。?v=1〜6 で切り替える。確認用コピーでだけ配信する -->
+  <link rel="stylesheet" href="/__preview/styles/broadsheet.css">
+  <link rel="stylesheet" href="/__preview/styles/app.css">
+  <link rel="stylesheet" href="profile.css">
+</head>
+<body>
+<div class="mock-tag" id="tag"></div>
+
+<!-- 案1：黒板の名札を上に置く -->
+<section class="v v1" data-title="上に黒板の名札">
+  <div data-hdr></div>
+  <div class="p-wide">
+    <div class="board board-band">
+      <p class="board-date">12月26日（土）</p>
+      <div class="band-inner">
+        <span class="avatar avatar-teacher av-chalk" style="width:120px;height:120px;font-size:54px">田</span>
+        <div>
+          <p class="band-role">先生</p>
+          <h1 class="band-name">田中 美咲</h1>
+        </div>
+      </div>
+      <div class="board-tray"><i></i><i></i><i></i></div>
+    </div>
+    <div class="cardbox two" data-form></div>
+    <div data-foot></div>
+  </div>
+</section>
+
+<!-- 案2：左に黒板、右に設定（ログインと同じ形） -->
+<section class="v v2" data-title="左に黒板、右に設定（ログインと同じ形）">
+  <div data-hdr></div>
+  <div class="split">
+    <div class="board board-side">
+      <p class="board-date">12月26日（土）</p>
+      <div class="side-inner">
+        <span class="avatar avatar-teacher av-chalk" style="width:168px;height:168px;font-size:76px">田</span>
+        <h1 class="side-name">田中 美咲</h1>
+        <p class="side-role">先生</p>
+      </div>
+      <div class="board-tray"><i></i><i></i><i></i></div>
+    </div>
+    <div class="split-right">
+      <div class="narrow">
+        <h2 class="p-title">プロフィール設定</h2>
+        <div class="stack" data-form-narrow></div>
+        <div data-foot></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 案3：授業での見え方を右に出す -->
+<section class="v v3" data-title="右に「授業での見え方」">
+  <div data-hdr></div>
+  <div class="p-wide cols">
+    <div class="col-form">
+      <div class="cardbox stack" data-form-narrow></div>
+      <div data-foot></div>
+    </div>
+    <div class="col-preview" data-preview></div>
+  </div>
+</section>
+
+<!-- 案4：下に自分のクラスを並べる -->
+<section class="v v4" data-title="下に自分のクラス一覧">
+  <div data-hdr></div>
+  <div class="p-wide">
+    <div class="cardbox two" data-form></div>
+    <h6 class="section-label cls-label">受け持ちのクラス<span class="count">4</span></h6>
+    <div class="cls-grid">
+      <a class="cls" href="#"><span class="cls-k">クラス</span><b>情報処理 2年A組</b><span class="cls-go">開く →</span></a>
+      <a class="cls" href="#"><span class="cls-k">クラス</span><b>プログラミング基礎（Java）</b><span class="cls-go">開く →</span></a>
+      <a class="cls" href="#"><span class="cls-k">クラス</span><b>ネットワーク演習</b><span class="cls-go">開く →</span></a>
+      <a class="cls" href="#"><span class="cls-k">クラス</span><b>キャリアデザイン</b><span class="cls-go">開く →</span></a>
+    </div>
+    <div data-foot></div>
+  </div>
+</section>
+
+<!-- 案5：方眼ノートの上に、首から下げる名札 -->
+<section class="v v5" data-title="方眼ノートの上に名札カード">
+  <div data-hdr></div>
+  <div class="grid-bg">
+    <div class="badge-wrap">
+      <div class="strap"></div>
+      <div class="badge">
+        <div class="badge-hole"></div>
+        <div class="badge-top"><span>マナビバ</span><span class="tag tag-accent">先生</span></div>
+        <div class="badge-body">
+          <div class="badge-photo">
+            <span class="avatar avatar-teacher" style="width:148px;height:148px;font-size:66px">田</span>
+            <button class="btn btn-secondary btn-sm" type="button">画像を選ぶ</button>
+          </div>
+          <div class="badge-fields">
+            <h6 class="section-label">表示名</h6>
+            <input class="input badge-name" type="text" value="田中 美咲">
+            <h6 class="section-label">ロール</h6>
+            <div class="role-row"><span class="tag tag-accent">先生</span><span class="role-note">ロールは登録後に変更できません</span></div>
+            <div class="actions"><button class="btn btn-primary btn-save" type="button" disabled>保存</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="badge-foot"><button class="btn btn-secondary btn-logout" type="button">ログアウト</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 案6：黒板の名札＋授業での見え方（1＋3） -->
+<section class="v v6" data-title="黒板の名札＋授業での見え方">
+  <div data-hdr></div>
+  <div class="p-wide">
+    <div class="board board-band short">
+      <p class="board-date">12月26日（土）</p>
+      <div class="band-inner">
+        <span class="avatar avatar-teacher av-chalk" style="width:96px;height:96px;font-size:44px">田</span>
+        <div>
+          <p class="band-role">先生</p>
+          <h1 class="band-name">田中 美咲</h1>
+        </div>
+      </div>
+      <div class="board-tray"><i></i><i></i><i></i></div>
+    </div>
+    <div class="cols">
+      <div class="col-form">
+        <div class="cardbox stack" data-form-narrow></div>
+        <div data-foot></div>
+      </div>
+      <div class="col-preview compact" data-preview></div>
+    </div>
+  </div>
+</section>
+
+<!-- 共通：ヘッダー -->
+<template id="tpl-hdr">
+  <header class="app-header">
+    <a class="hdr-back" href="#">← クラス一覧へ戻る</a>
+    <div class="hdr-left"><div class="hdr-kicker">マナビバ</div><div class="hdr-title">プロフィール設定</div></div>
+    <span class="hdr-spacer"></span>
+    <span class="person"><span class="avatar avatar-teacher">田</span><span class="person-name">田中 美咲</span><span class="tag tag-accent role-badge">先生</span></span>
+  </header>
+</template>
+
+<!-- 共通：設定（横2列。左アイコン・右に表示名とロール） -->
+<template id="tpl-form">
+  <div class="f-icon">
+    <h6 class="section-label">アイコン</h6>
+    <span class="avatar avatar-teacher" style="width:120px;height:120px;font-size:54px">田</span>
+    <button class="btn btn-secondary" type="button">画像を選ぶ</button>
+    <div class="hint">JPG・PNG。2.0MBまでです</div>
+  </div>
+  <div class="f-fields">
+    <div><h6 class="section-label">表示名</h6><input class="input" type="text" value="田中 美咲"></div>
+    <div><h6 class="section-label">ロール</h6><div class="role-row"><span class="tag tag-accent">先生</span><span class="role-note">ロールは登録後に変更できません</span></div></div>
+    <div class="actions"><button class="btn btn-primary btn-save" type="button" disabled>保存</button></div>
+  </div>
+</template>
+
+<!-- 共通：設定（縦1列） -->
+<template id="tpl-form-narrow">
+  <div>
+    <h6 class="section-label">アイコン</h6>
+    <div class="icon-line">
+      <span class="avatar avatar-teacher" style="width:72px;height:72px;font-size:32px">田</span>
+      <div><button class="btn btn-secondary" type="button">画像を選ぶ</button><div class="hint">JPG・PNG。2.0MBまでです</div></div>
+    </div>
+  </div>
+  <div><h6 class="section-label">表示名</h6><input class="input" type="text" value="田中 美咲"></div>
+  <div><h6 class="section-label">ロール</h6><div class="role-row"><span class="tag tag-accent">先生</span><span class="role-note">ロールは登録後に変更できません</span></div></div>
+  <div class="actions"><button class="btn btn-primary btn-save" type="button" disabled>保存</button></div>
+</template>
+
+<!-- 共通：ログアウト -->
+<template id="tpl-foot">
+  <div class="foot"><span></span><button class="btn btn-secondary btn-logout" type="button">ログアウト</button></div>
+</template>
+
+<!-- 共通：授業での見え方 -->
+<template id="tpl-preview">
+  <h6 class="section-label">授業での見え方</h6>
+  <div class="pv">
+    <div class="pv-item">
+      <span class="pv-cap">映像</span>
+      <div class="pv-tile">
+        <span class="avatar avatar-teacher" style="width:84px;height:84px;font-size:38px">田</span>
+        <span class="pv-tile-name">田中 美咲<i>先生</i></span>
+      </div>
+    </div>
+    <div class="pv-item">
+      <span class="pv-cap">チャット</span>
+      <div class="pv-chat">
+        <span class="avatar avatar-teacher">田</span>
+        <div><div class="pv-chat-head"><b>田中 美咲</b><span class="tag tag-accent">先生</span><time>10:02</time></div><p>それでは、授業を始めます。</p></div>
+      </div>
+    </div>
+    <div class="pv-item">
+      <span class="pv-cap">参加者の一覧</span>
+      <div class="pv-row"><span class="avatar avatar-teacher">田</span><span class="pv-row-name">田中 美咲</span><span class="tag tag-accent">先生</span></div>
+    </div>
+  </div>
+</template>
+
+<script>
+  (function () {
+    var v = parseInt(new URLSearchParams(location.search).get('v'), 10) || 1;
+    var section = document.querySelector('.v' + v) || document.querySelector('.v1');
+    section.classList.add('on');
+    [['data-hdr', 'tpl-hdr'], ['data-form', 'tpl-form'], ['data-form-narrow', 'tpl-form-narrow'], ['data-foot', 'tpl-foot'], ['data-preview', 'tpl-preview']].forEach(function (pair) {
+      var tpl = document.getElementById(pair[1]);
+      section.querySelectorAll('[' + pair[0] + ']').forEach(function (slot) {
+        slot.appendChild(tpl.content.cloneNode(true));
+      });
+    });
+    document.getElementById('tag').textContent = 'プロフィール案' + v + '：' + section.dataset.title;
+  })();
+</script>
+</body>
+</html>
