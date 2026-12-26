@@ -38,18 +38,13 @@
   flex-direction: column;
   gap: var(--space-6);
 }
-.auth-panel-wide { width: min(440px, 100%); }
-
-/* — アプリ名（飾りは最小限） — */
-.brand { text-align: center; }
-.brand-name { font-size: 28px; margin: 0 0 var(--space-1); }
-.brand-tagline { margin: 0; font-size: 13px; color: var(--color-neutral-700); }
+.auth-panel-wide { width: min(480px, 100%); }
 
 /* — 登録／ログインへの導線 — */
 .auth-switch { margin: 0; text-align: center; font-size: 13px; color: var(--color-neutral-700); }
 .auth-switch a { font-weight: var(--font-heading-weight); }
 
-/* — ロール選択（会員登録）：大きな2択カード — */
+/* — ロール選択（会員登録）：横長の2択カード（左にアイコン、右に名前と説明） — */
 .role-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -57,23 +52,24 @@
 }
 .role-card {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 6px;
-  min-height: 132px;
-  padding: var(--space-4) var(--space-2);
+  gap: var(--space-2);
+  min-height: 76px;
+  padding: var(--space-2) 12px;
   border: 1px solid var(--color-divider);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
-  text-align: center;
+  text-align: left;
   cursor: pointer;
   transition: background .12s ease, border-color .12s ease;
 }
 .role-card:hover { border-color: var(--color-neutral-500); }
 .role-card:disabled { cursor: not-allowed; opacity: .7; }
-.role-card .role-icon { color: var(--color-neutral-700); display: inline-flex; }
+.role-card .role-icon { flex: none; color: var(--color-neutral-700); }
+.role-card .role-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .role-card .role-title {
   font-family: var(--font-heading);
   font-weight: var(--font-heading-weight);
@@ -92,11 +88,16 @@
 .role-card[aria-pressed="true"] .role-desc { color: var(--color-accent-800); opacity: .85; }
 .role-help { margin: var(--space-2) 0 0; font-size: 12px; color: var(--color-neutral-700); text-align: center; min-height: 18px; }
 
+/* — 横に2つ並べる入力欄（会員登録のパスワードと確認） — */
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); align-items: start; }
+
 @container app (max-width: 480px) {
   .auth { padding: var(--space-6) var(--space-4) 96px; align-items: start; }
-  .brand-name { font-size: 24px; }
-  .role-card { min-height: 120px; padding: var(--space-3) var(--space-2); }
+  /* 狭いときはカードを縦積み（アイコンが上）に戻し、入力欄も1列にする */
+  .role-card { flex-direction: column; gap: 6px; min-height: 112px; padding: var(--space-3) var(--space-2); text-align: center; }
+  .role-card .role-text { align-items: center; }
   .role-card .role-title { font-size: 16px; }
+  .field-row { grid-template-columns: 1fr; gap: var(--space-4); }
 }
 
 /* ============================================================
@@ -149,7 +150,7 @@
 }
 
 /* ============================================================
-   01 ログイン：左に黒板、右にフォーム（PC幅の余白を埋める。2026-12 トーンさん決定の案23）
+   01 ログイン / 02 会員登録：左に黒板、右にフォーム（PC幅の余白を埋める。2026-12 トーンさん決定の案23）
    ============================================================ */
 .login-split { flex: 1; display: flex; align-items: stretch; min-height: 0; }
 .login-board {
@@ -172,7 +173,7 @@
 .board-tray i:nth-child(3) { left: 148px; background: var(--color-chalk-pink); }
 
 .login-side { flex: 1; display: flex; align-items: center; justify-content: center; padding: var(--space-8) var(--space-4); }
-.login-title { margin: 0; font-size: 24px; }
+.auth-title { margin: 0; font-size: 24px; }
 
 /* 幅が狭いとき（タブレット縦・スマホ）：黒板を上に小さく置いて、フォームを下に並べる */
 @container app (max-width: 900px) {
@@ -183,4 +184,10 @@
   .board-note { font-size: 14px; }
   .board-date { right: 16px; top: 12px; font-size: 13px; }
   .login-side { align-items: flex-start; padding: var(--space-6) var(--space-4) 96px; }
+  /* 会員登録は入力欄が多いので、黒板を低くしてアプリ名と日付だけにする */
+  .login-board.is-compact { min-height: 120px; }
+  .login-board.is-compact .board-inner { padding: var(--space-4); }
+  .login-board.is-compact .board-name { font-size: 40px; }
+  .login-board.is-compact .board-tagline,
+  .login-board.is-compact .board-note { display: none; }
 }

@@ -2,17 +2,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { post } from '../../api/client.js';
-import PasswordInput, { APP_NAME } from './PasswordInput.jsx';
+import AuthBoard from './AuthBoard.jsx';
+import PasswordInput from './PasswordInput.jsx';
 import './auth.css';
-
-const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
-const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
-
-/** 黒板の右上に出す今日の日付（日本時間）。例：12月26日（土） */
-function boardDateLabel(now = new Date()) {
-  const jst = new Date(now.getTime() + JST_OFFSET_MS);
-  return `${jst.getUTCMonth() + 1}月${jst.getUTCDate()}日（${WEEKDAYS[jst.getUTCDay()]}）`;
-}
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -46,20 +38,12 @@ export default function LoginPage() {
     <div className="app auth-app">
       <main className="login-split">
         {/* 左：黒板（アプリ名と今日の日付。飾りなので操作するものは置かない） */}
-        <section className="login-board">
-          <p className="board-date">{boardDateLabel()}</p>
-          <div className="board-inner">
-            <h1 className="board-name">{APP_NAME}</h1>
-            <p className="board-tagline">授業のための、ライブ授業アプリ</p>
-            <p className="board-note">きょうも、いっしょに学ぼう。</p>
-          </div>
-          <div className="board-tray" aria-hidden="true"><i /><i /><i /></div>
-        </section>
+        <AuthBoard note="きょうも、いっしょに学ぼう。" />
 
         {/* 右：ログインフォーム */}
         <div className="login-side">
           <div className="auth-panel">
-            <h2 className="login-title">ログイン</h2>
+            <h2 className="auth-title">ログイン</h2>
 
             <form className="form" onSubmit={handleSubmit} noValidate>
               {error && <div className="form-alert" role="alert">{error}</div>}
