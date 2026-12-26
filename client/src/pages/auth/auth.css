@@ -147,3 +147,40 @@
   .back-link { padding: 0; width: 36px; height: 36px; }
   .back-link .back-text { display: none; }
 }
+
+/* ============================================================
+   01 ログイン：左に黒板、右にフォーム（PC幅の余白を埋める。2026-12 トーンさん決定の案23）
+   ============================================================ */
+.login-split { flex: 1; display: flex; align-items: stretch; min-height: 0; }
+.login-board {
+  flex: 1.35; position: relative; margin: 48px 0 48px 48px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--color-board); color: var(--color-chalk);
+  border: 14px solid var(--color-board-frame); border-radius: 6px;
+  font-family: var(--font-chalk);
+}
+.board-inner { text-align: center; padding: var(--space-8) var(--space-4); }
+.board-date { position: absolute; right: 28px; top: 22px; margin: 0; font-size: 18px; opacity: .8; }
+.board-name { margin: 0; font-family: inherit; font-weight: 400; font-size: 100px; line-height: 1.2; letter-spacing: .08em; }
+.board-tagline { margin: 12px 0 40px; font-size: 24px; opacity: .9; }
+.board-note { margin: 0; font-size: 20px; color: var(--color-chalk-yellow); }
+/* チョーク受けとチョーク3本 */
+.board-tray { position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: color-mix(in srgb, var(--color-text) 35%, transparent); }
+.board-tray i { position: absolute; bottom: 12px; width: 34px; height: 7px; border-radius: 3px; background: var(--color-chalk); }
+.board-tray i:nth-child(1) { left: 60px; }
+.board-tray i:nth-child(2) { left: 104px; background: var(--color-chalk-yellow); }
+.board-tray i:nth-child(3) { left: 148px; background: var(--color-chalk-pink); }
+
+.login-side { flex: 1; display: flex; align-items: center; justify-content: center; padding: var(--space-8) var(--space-4); }
+.login-title { margin: 0; font-size: 24px; }
+
+/* 幅が狭いとき（タブレット縦・スマホ）：黒板を上に小さく置いて、フォームを下に並べる */
+@container app (max-width: 900px) {
+  .login-split { flex-direction: column; }
+  .login-board { flex: none; margin: var(--space-4) var(--space-4) 0; min-height: 220px; border-width: 10px; }
+  .board-name { font-size: 56px; }
+  .board-tagline { margin: 6px 0 16px; font-size: 16px; }
+  .board-note { font-size: 14px; }
+  .board-date { right: 16px; top: 12px; font-size: 13px; }
+  .login-side { align-items: flex-start; padding: var(--space-6) var(--space-4) 96px; }
+}
