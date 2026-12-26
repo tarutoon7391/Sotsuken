@@ -2,7 +2,7 @@
 
 /* ---- 04 クラス一覧：左にクラス、右に選んだクラスの中身（2カラム） ---- */
 /* 上の余白は画面の高さに合わせて少し広げ、全体を縦の中央に寄せる（クラスを切り替えても位置が動かないよう、真ん中ぴったりにはしない） */
-.class-list-page .cl-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--space-8); align-items: start; max-width: 1200px; margin: clamp(var(--space-4), 9vh, 96px) auto 0; }
+.class-list-page .cl-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--space-8); align-items: start; max-width: 1200px; margin: clamp(var(--space-4), 14vh, 140px) auto 0; }
 
 /* 左：クラスの一覧 */
 .class-list-page .cl-sidebar { background: var(--color-surface); border-radius: var(--radius-md); padding: var(--space-3) var(--space-2); position: sticky; top: var(--space-4); }
