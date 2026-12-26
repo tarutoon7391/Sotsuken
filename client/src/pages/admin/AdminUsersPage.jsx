@@ -77,10 +77,9 @@ function AdminUsersBody() {
           <div className="list-head">
             <div>
               <h3>ユーザー一覧</h3>
-              <p className="sub">
-                {users ? `先生 ${teacherCount} 人・生徒 ${studentCount} 人` : '　'}
-                　パスワードは暗号化されているため中身は表示できません。「照合」で一致するかだけ確認できます
-              </p>
+              {/* 人数と説明は別の行にする（1つの段落にすると、間の空白が消えてくっついて見える） */}
+              <p className="sub count">{users ? `先生 ${teacherCount} 人・生徒 ${studentCount} 人` : '　'}</p>
+              <p className="sub">パスワードは暗号化されているため中身は表示できません。「照合」で一致するかだけ確認できます</p>
             </div>
           </div>
 

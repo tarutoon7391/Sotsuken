@@ -27,6 +27,7 @@ import { connectLesson, disconnectLesson } from '../../socket.js';
 import RequireLogin, { useCurrentUser } from '../../components/shared/RequireLogin.jsx';
 import Avatar from '../../components/shared/Avatar.jsx';
 import RoleBadge from '../../components/shared/RoleBadge.jsx';
+import { HandIcon } from '../../components/shared/LineIcon.jsx';
 import ChatPanel from '../../components/shared/ChatPanel.jsx';
 import QuestionBox from '../../components/shared/QuestionBox.jsx';
 import useToast from '../../components/shared/useToast.jsx';
@@ -114,6 +115,7 @@ function TeachBody() {
   checkIdRef.current = check ? check.check_id : null;
 
   const isLive = lesson && lesson.status === LESSON_STATUS.LIVE;
+  const isPreparing = lesson && lesson.status === LESSON_STATUS.PREPARING;
   const { room, status: lkStatus } = useLiveKitRoom(lessonId, { enabled: !!lesson });
 
   // ---------------------------------------------------------------- 初期読み込み
@@ -222,7 +224,7 @@ function TeachBody() {
       setQuestions((list) => list.filter((q) => q.id !== qid));
     });
     socket.on(SERVER_EVENTS.QUESTION_RAISED, ({ user: u }) => {
-      showToast(`✋ ${u.name} さんが挙手しました`);
+      showToast(`${u.name} さんが挙手しました`);
       loadQuestions(); // 挙手は質問（body なし）として記録されるので一覧を取り直す
     });
     // 確認：手動・自動とも attention:check（全員宛）で始まり、直後の attention:update が応答状況の初期値になる
@@ -300,12 +302,12 @@ function TeachBody() {
       const st = (a && a.status) || ATTENDANCE_STATUS.ABSENT;
       if (st === ATTENDANCE_STATUS.PRESENT) c.present += 1;
       else if (st === ATTENDANCE_STATUS.AWAY) c.away += 1;
-      // 授業中はまだ一度も入室していない生徒を「欠課」と分けて「未入室」に数える（終了後は今までどおり欠課）
-      else if (isLive && !(a && a.joined)) c.notJoined += 1;
+      // 開始前・授業中は、まだ一度も入室していない生徒を「欠課」と分けて「未入室」に数える（終了後は今までどおり欠課）
+      else if ((isLive || isPreparing) && !(a && a.joined)) c.notJoined += 1;
       else c.absent += 1;
     });
     return c;
-  }, [students, attendance, isLive]);
+  }, [students, attendance, isLive, isPreparing]);
   const raisedUserIds = useMemo(
     () => questions.filter((q) => q.body == null && q.status === QUESTION_STATUS.OPEN && q.user).map((q) => q.user.id),
     [questions]
@@ -554,7 +556,7 @@ function TeachBody() {
         ? <>{badge}<span className="cell-foot is-absent">欠課</span></>
         : <>{badge}<span className="cell-foot is-unjoined">未入室</span></>;
     }
-    if (raisedUserIds.includes(s.id)) return <>{badge}<span className="cell-foot is-hand">✋ 挙手中</span></>;
+    if (raisedUserIds.includes(s.id)) return <>{badge}<span className="cell-foot is-hand"><HandIcon size={12} /> 挙手中</span></>;
     return badge;
   }
 
@@ -577,7 +579,7 @@ function TeachBody() {
             <button type="button" className="btn btn-ghost btn-sm" onClick={copyJoinCode}>コピー</button>
           </span>
         )}
-        {isLive && raisedUserIds.length > 0 && <span className="hand-count">✋ 挙手中 {raisedUserIds.length}人</span>}
+        {isLive && raisedUserIds.length > 0 && <span className="hand-count"><HandIcon /> 挙手中 {raisedUserIds.length}人</span>}
         <span className="status">
           <span className={`dot${isLive ? ' dot-live' : ' dot-neutral'}`} />
           <span>{liveLabel(lesson.status)}</span>

@@ -35,3 +35,26 @@
 .center-page .err h2 { font-size: 28px; text-wrap: balance; }
 .center-page .err .lead { margin-top: var(--space-1); }
 @media (max-width: 600px) { .center-page .err h2 { font-size: 24px; } }
+
+/* 13 授業終了：黒板に書く */
+.center-page .end { max-width: 640px; gap: var(--space-4); }
+.center-page .end-board { width: 100%; min-height: 280px; display: flex; align-items: center; justify-content: center; }
+.center-page .end-board-inner { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-8) var(--space-6) var(--space-6); min-width: 0; }
+.center-page .end-board-class { margin: 0; font-size: 16px; opacity: .85; }
+.center-page .end-board h2 { font-family: inherit; font-weight: 400; font-size: 36px; letter-spacing: .06em; }
+.center-page .end-board .lesson-title { margin-top: var(--space-2); font-family: inherit; font-weight: 400; font-size: 20px; color: var(--color-chalk-yellow); overflow-wrap: anywhere; }
+.center-page .end-board .lesson-time { color: inherit; opacity: .85; font-size: 15px; gap: 6px; }
+.center-page .end-board-note { margin: var(--space-2) 0 0; font-size: 18px; color: var(--color-chalk-pink); }
+.center-page .end .actions { margin-top: var(--space-2); }
+@media (max-width: 600px) {
+  .center-page .end-board { min-height: 230px; }
+  .center-page .end-board h2 { font-size: 26px; }
+}
+/* 14 エラー：線のアイコンは文字と同じ扱いにしない（上に大きく1つ） */
+.center-page .center .icon .line-icon { vertical-align: 0; display: block; }
+
+/* 自分のコード：まだ何もないとき（画面の中央に案内を出す） */
+.mycode-empty { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); text-align: center; }
+.mycode-empty h2 { margin: 0; font-size: 26px; }
+.mycode-empty p { margin: 0 0 var(--space-4); font-size: 15px; color: var(--color-neutral-700); }
+.mycode-empty .btn { min-width: 240px; min-height: 52px; font-size: 15px; }

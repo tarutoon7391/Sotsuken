@@ -22,7 +22,7 @@
    ====================================================================== */
 .lr-header { display: flex; align-items: center; gap: var(--space-4); padding: 12px 24px; flex: none; }
 .lr-header-left { display: flex; flex-direction: column; min-width: 0; margin-right: auto; }
-.lr-header-class { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--color-neutral-700); }
+.lr-header-class { font-size: 11px; letter-spacing: .08em; color: var(--color-neutral-700); }
 .lr-header-title { font-weight: 600; font-size: 18px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lr-header.is-mobile { gap: var(--space-2); padding: var(--space-2) 14px; }
 .lr-header.is-mobile .lr-header-title { flex: 1; min-width: 0; font-size: 15px; }
@@ -268,17 +268,21 @@
   max-width: 1100px; width: 100%; margin: 0 auto; padding: var(--space-4) var(--space-6) 80px;
   box-sizing: border-box;
 }
-.lr-wait-msg { display: flex; flex-direction: column; align-items: flex-start; }
-.lr-wait-title { font-size: 32px; margin: var(--space-3) 0 var(--space-2); }
-.lr-wait-sub { font-size: 14px; color: var(--color-neutral-700); margin-bottom: var(--space-6); }
+.lr-wait-msg { display: flex; flex-direction: column; align-items: stretch; }
+/* 左：黒板に「お待ちください」と授業名を書く */
+.lr-wait-board { min-height: 260px; display: flex; align-items: center; justify-content: center; }
+.lr-wait-board-inner { display: flex; flex-direction: column; align-items: center; text-align: center; padding: var(--space-8) var(--space-6) var(--space-6); min-width: 0; }
+.lr-wait-title { font-family: inherit; font-weight: 400; font-size: 30px; line-height: 1.4; letter-spacing: .06em; margin: var(--space-3) 0 0; }
+.lr-wait-lesson { margin: var(--space-3) 0 0; font-size: 19px; color: var(--color-chalk-yellow); overflow-wrap: anywhere; }
+.lr-wait-sub { font-size: 14px; color: var(--color-neutral-700); margin: var(--space-4) 0; }
 .lr-wait-loader { display: inline-flex; gap: 6px; height: 10px; }
-.lr-wait-loader span { width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent); animation: lr-dots 1.6s ease-in-out infinite; }
+.lr-wait-loader span { width: 8px; height: 8px; border-radius: 50%; background: var(--color-chalk); animation: lr-dots 1.6s ease-in-out infinite; }
 .lr-wait-loader span:nth-child(2) { animation-delay: .2s; }
 .lr-wait-loader span:nth-child(3) { animation-delay: .4s; }
 @media (prefers-reduced-motion: reduce) { .lr-wait-loader span { animation: none; opacity: .7; } }
 .lr-wait-info { margin: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 .lr-wait-info > div { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: var(--space-3); }
-.lr-wait-info dt { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--color-neutral-700); }
+.lr-wait-info dt { font-size: 11px; letter-spacing: .08em; color: var(--color-neutral-700); }
 .lr-wait-info dd { margin: 0; font-size: 15px; }
 .lr-wait-cam { display: flex; flex-direction: column; }
 .lr-section-label { margin: 0 0 var(--space-2); color: var(--color-neutral-700); }
@@ -303,6 +307,8 @@
 .lr-wait-page.is-mobile .lr-wait-msg { order: 2; }
 .lr-wait-page.is-mobile .lr-wait-cam { order: 1; }
 .lr-wait-page.is-mobile .lr-wait-title { font-size: 22px; }
+.lr-wait-page.is-mobile .lr-wait-board { min-height: 200px; }
+.lr-wait-page.is-mobile .lr-wait-lesson { font-size: 16px; }
 .lr-wait-page.is-mobile .lr-wait-sub { margin-bottom: var(--space-4); }
 .lr-wait-page.is-mobile .lr-wait-info > div { grid-template-columns: 52px 1fr; }
 
@@ -310,8 +316,9 @@
    一時退出中
    ====================================================================== */
 .lr-away-page { min-height: 100vh; display: flex; flex-direction: column; }
-.lr-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--space-8) 24px 120px; text-align: center; }
-.lr-center-col { width: 100%; max-width: 520px; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
+/* 中身は枠つきのカードにまとめて、画面の中央に置く */
+.lr-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--space-6) 24px var(--space-8); text-align: center; }
+.lr-center-col { box-sizing: border-box; width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-8) var(--space-6); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-sm); }
 .lr-away { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 100%; }
 .lr-away h6 { margin: 0; color: var(--color-neutral-700); }
 .lr-away h2 { margin: 0; font-size: 30px; }
@@ -347,7 +354,8 @@
 .lr-away-page.is-low .lr-countdown { color: var(--color-accent-2); }
 .lr-away-page.is-low .lr-countdown-time { animation: lr-pulse 1.2s ease-in-out infinite; }
 .lr-away-page.is-low .lr-away-meter span { background: var(--color-accent-2); }
-.lr-away-page.is-mobile .lr-center { padding: var(--space-6) var(--space-4) 96px; }
+.lr-away-page.is-mobile .lr-center { padding: var(--space-4) var(--space-4) var(--space-8); }
+.lr-away-page.is-mobile .lr-center-col { padding: var(--space-6) var(--space-4); }
 .lr-away-page.is-mobile .lr-countdown-time { font-size: 76px; }
 .lr-away-page.is-mobile .lr-countdown { margin-top: var(--space-4); }
 .lr-away-page.is-mobile .lr-away h2 { font-size: 26px; }
@@ -408,3 +416,20 @@
 .lr-m .lr-zoom-head { flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2) 14px; }
 .lr-m .lr-zoom-name { flex: 1 1 100%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lr-m .lr-zoom-tool.is-text { display: none; }
+
+/* ======================================================================
+   カメラのボタン（中身は W3 の StudentCamera。暗い映像の上に置くので、ここで見た目を合わせる）
+   ====================================================================== */
+.lr-cam-ctl .lk-button, .lr-cam-preview .lk-button {
+  padding: 6px var(--space-3); font-size: 13px; font-weight: 600; border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-100) 45%, transparent);
+  background: color-mix(in srgb, var(--color-neutral-900) 55%, transparent); color: var(--color-neutral-100);
+}
+.lr-cam-ctl .lk-button:hover:not(:disabled), .lr-cam-preview .lk-button:hover:not(:disabled) { border-color: var(--color-neutral-100); }
+.lr-cam-ctl .lk-button--on, .lr-cam-preview .lk-button--on { background: var(--color-accent); border-color: var(--color-accent); }
+.lr-cam-ctl .lk-note, .lr-cam-preview .lk-note { color: var(--color-neutral-300); font-size: 12px; }
+/* 赤い文字は暗い背景だと読みにくいので、明るい色にする */
+.lr-cam-ctl .lk-error, .lr-cam-preview .lk-error { margin: 0; font-size: 12px; color: var(--color-accent-2-300); }
+.lr-cam-ctl .lk-controls { margin: 0; }
+.lr-cam-preview .lk-controls { margin: 0; padding: var(--space-2) var(--space-3); }
+.lr-cam-preview .lk-error { padding: 0 var(--space-3) var(--space-2); }

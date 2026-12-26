@@ -6,19 +6,20 @@ import { Link, useParams } from 'react-router-dom';
 import { get } from '../../api/client.js';
 import Avatar from '../../components/shared/Avatar.jsx';
 import RoleBadge from '../../components/shared/RoleBadge.jsx';
+import { BlockIcon, LockIcon, SearchIcon } from '../../components/shared/LineIcon.jsx';
 import { APP_NAME } from '../auth/PasswordInput.jsx';
 import './common.css';
 
 const MESSAGES = {
   401: {
-    icon: '🔒',
+    Icon: LockIcon,
     title: 'ログインの有効期限が切れました',
     lead: 'もう一度ログインすると、続きから使えます。',
     to: '/login',
     action: 'ログインする',
   },
   403: {
-    icon: '⛔',
+    Icon: BlockIcon,
     title: 'このクラスのメンバーではないため、表示できません',
     lead: '先生から受け取った参加コードがあれば、クラス一覧から参加できます。',
     to: '/classes',
@@ -26,7 +27,7 @@ const MESSAGES = {
     hint: '参加コードで参加できます',
   },
   404: {
-    icon: '🔍',
+    Icon: SearchIcon,
     title: 'ページが見つかりませんでした',
     lead: '授業が削除されたか、リンクが間違っている可能性があります。',
     to: '/classes',
@@ -64,7 +65,7 @@ export default function ErrorPage({ status }) {
 
       <main className="center">
         <div className="center-col err">
-          <div className="icon is-muted" aria-hidden="true">{msg.icon}</div>
+          <div className="icon is-muted" aria-hidden="true"><msg.Icon size={56} /></div>
           <h6>{code}</h6>
           <h2>{msg.title}</h2>
           <p className="lead">{msg.lead}</p>

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ALLOWED_UPLOAD_MIMES, DEFAULTS, LESSON_STATUS, LIMITS } from '@sotsuken/shared/constants';
 import Avatar from '../../components/shared/Avatar.jsx';
+import { BellIcon, UploadIcon } from '../../components/shared/LineIcon.jsx';
 import { formatBytes, formatDuration } from '../../components/shared/format.js';
 import { MaterialButton, fileKindLabel, useArmed } from '../classes/ClassDetailPage.jsx';
 
@@ -92,7 +93,7 @@ export function AttentionPanel({ isLive, check, result, onIssue, autoInterval, o
       {!check && (
         <div>
           <button type="button" className="btn btn-primary btn-block" style={{ margin: 0 }} onClick={onIssue} disabled={!isLive || busy}>
-            🔔 確認を送る
+            <BellIcon size={16} /> 確認を送る
           </button>
           <p className="tiny muted" style={{ margin: '6px 0 0' }}>
             {isLive ? '全生徒の画面に「今、画面を見ていますか？」を出します' : '授業を開始すると送れます'}
@@ -150,7 +151,7 @@ export function AttentionPanel({ isLive, check, result, onIssue, autoInterval, o
       {check && !running && (
         <div>
           <button type="button" className="btn btn-ghost btn-sm" style={{ marginTop: 8 }} onClick={onIssue} disabled={!isLive || busy}>
-            🔔 もう一度送る
+            <BellIcon /> もう一度送る
           </button>
         </div>
       )}
@@ -191,7 +192,7 @@ export function MaterialPanel({ files, onUpload, onDelete, error, onOpen, previe
     <Panel
       label="資料"
       right={
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => fileRef.current.click()}>⬆ アップロード</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => fileRef.current.click()}><UploadIcon /> アップロード</button>
       }
     >
       <input ref={fileRef} type="file" hidden accept={ALLOWED_UPLOAD_MIMES.join(',')} onChange={pick} />

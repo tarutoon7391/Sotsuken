@@ -1,9 +1,10 @@
 /* ユーザー管理（/admin/users）。見た目はクラス一覧・出席一覧に合わせる */
 
-.admin-page .list-wrap { max-width: 1100px; }
+.admin-page .list-wrap { max-width: 1100px; margin: 0 auto; }
 .admin-page .list-head { display: flex; align-items: flex-end; gap: var(--space-4); margin: var(--space-4) 0 var(--space-4); flex-wrap: wrap; }
 .admin-page .list-head h3 { margin: 0; }
 .admin-page .list-head .sub { color: var(--color-neutral-700); font-size: 13px; margin: 0; }
+.admin-page .list-head .sub.count { color: var(--color-text); font-size: 14px; margin: var(--space-1) 0; }
 
 /* 検索＋ロール絞り込み */
 .admin-page .admin-filters { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); flex-wrap: wrap; }

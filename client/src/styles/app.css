@@ -206,6 +206,9 @@ a.person:hover .person-name { color: var(--color-accent-700); }
 .mat-open:hover { background: color-mix(in srgb, var(--color-text) 7%, transparent); }
 .mat-open.is-active { border-color: var(--color-accent); background: var(--color-accent-100); }
 
+/* ---- 線のアイコン（components/shared/LineIcon.jsx）：文字の横に置いたとき少し下げてそろえる ---- */
+.line-icon { flex: none; vertical-align: -2px; }
+
 /* ---- 黒板（components/shared/Chalkboard.jsx）：色・枠・書体はログイン画面の黒板と同じ変数から取る ---- */
 .chalkboard {
   position: relative; box-sizing: border-box;

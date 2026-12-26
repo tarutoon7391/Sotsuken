@@ -9,6 +9,7 @@ import MaterialPreview from '../../components/shared/MaterialPreview.jsx';
 import RequireLogin, { useCurrentUser } from '../../components/shared/RequireLogin.jsx';
 import Avatar from '../../components/shared/Avatar.jsx';
 import Chalkboard from '../../components/shared/Chalkboard.jsx';
+import { CalendarIcon, ClipIcon, ClockIcon } from '../../components/shared/LineIcon.jsx';
 import RoleBadge from '../../components/shared/RoleBadge.jsx';
 import useToast from '../../components/shared/useToast.jsx';
 import useEscape from '../../components/shared/useEscape.js';
@@ -326,24 +327,6 @@ function MemberList({ cls, user, students }) {
       )}
     </>
   );
-}
-
-/* 行の中の小さな線のアイコン（色は文字色に合わせる） */
-function LineIcon({ children }) {
-  return (
-    <svg className="line-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {children}
-    </svg>
-  );
-}
-function CalendarIcon() {
-  return <LineIcon><rect x="2" y="3" width="12" height="11" rx="1.5" /><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" /></LineIcon>;
-}
-function ClockIcon() {
-  return <LineIcon><circle cx="8" cy="8" r="6" /><path d="M8 4.5V8l2.5 1.5" /></LineIcon>;
-}
-function ClipIcon() {
-  return <LineIcon><path d="M13 7.5 8 12.5a3 3 0 0 1-4.2-4.2l5.4-5.4a2 2 0 0 1 2.8 2.8L6.7 11a1 1 0 0 1-1.4-1.4L10 5" /></LineIcon>;
 }
 
 function LessonTags({ tags }) {

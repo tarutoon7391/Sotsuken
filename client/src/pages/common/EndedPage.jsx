@@ -6,6 +6,8 @@ import { ROLES } from '@sotsuken/shared/constants';
 import { get } from '../../api/client.js';
 import RequireLogin, { useCurrentUser } from '../../components/shared/RequireLogin.jsx';
 import AppHeader from '../../components/shared/AppHeader.jsx';
+import Chalkboard from '../../components/shared/Chalkboard.jsx';
+import { ClockIcon } from '../../components/shared/LineIcon.jsx';
 import { formatTime } from '../../components/shared/format.js';
 import './common.css';
 
@@ -41,15 +43,19 @@ function EndedBody() {
 
       <main className="center">
         <div className="center-col end">
-          <div className="icon" aria-hidden="true">✓</div>
-          {className && <h6>{className}</h6>}
-          <h2>授業は終了しました</h2>
-          {lesson && <p className="lesson-title">{lesson.title}</p>}
-          {lesson && lesson.started_at && (
-            <p className="lesson-time">
-              🕒 {formatTime(lesson.started_at)}〜{lesson.ended_at ? formatTime(lesson.ended_at) : ''}
-            </p>
-          )}
+          <Chalkboard className="end-board">
+            <div className="end-board-inner">
+              {className && <p className="end-board-class">{className}</p>}
+              <h2>授業は終了しました</h2>
+              {lesson && <p className="lesson-title">{lesson.title}</p>}
+              {lesson && lesson.started_at && (
+                <p className="lesson-time">
+                  <ClockIcon size={15} /> {formatTime(lesson.started_at)}〜{lesson.ended_at ? formatTime(lesson.ended_at) : ''}
+                </p>
+              )}
+              <p className="end-board-note">おつかれさまでした</p>
+            </div>
+          </Chalkboard>
 
           {isTeacher ? (
             <div className="actions is-teacher">

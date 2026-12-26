@@ -14,6 +14,7 @@ import LessonHeader from '../../components/learn/LessonHeader.jsx';
 import useCameraDenied from '../../components/learn/useCameraDenied.js';
 import ConfirmDialog from '../../components/learn/ConfirmDialog.jsx';
 import Icon from '../../components/learn/Icon.jsx';
+import Chalkboard from '../../components/shared/Chalkboard.jsx';
 import { Avatar, RoleBadge, StudentCamera } from '../../components/learn/parts.js';
 
 export default function WaitingPage({ lesson, className, me, started, mobile }) {
@@ -41,23 +42,24 @@ export default function WaitingPage({ lesson, className, me, started, mobile }) 
 
       <main className="lr-wait-grid">
         <section className="lr-wait-msg">
-          <div className="lr-wait-loader" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </div>
-          <h2 className="lr-wait-title">
-            先生が授業を開始するまで
-            <br />
-            お待ちください
-          </h2>
+          <Chalkboard className="lr-wait-board">
+            <div className="lr-wait-board-inner">
+              <div className="lr-wait-loader" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </div>
+              <h2 className="lr-wait-title">
+                先生が授業を開始するまで
+                <br />
+                お待ちください
+              </h2>
+              <p className="lr-wait-lesson">{lesson.title}</p>
+            </div>
+          </Chalkboard>
           <p className="lr-wait-sub">開始すると自動で授業画面に切り替わります。このままお待ちください。</p>
 
           <dl className="lr-wait-info">
-            <div>
-              <dt>授業</dt>
-              <dd>{lesson.title}</dd>
-            </div>
             <div>
               <dt>クラス</dt>
               <dd>{className}</dd>
