@@ -124,7 +124,7 @@ body { background: var(--color-bg); }
   position: absolute; left: 50%; top: 0; width: 56px; height: 118px; transform: translateX(-50%);
   background: var(--color-accent); border-radius: 0 0 6px 6px;
 }
-.badge {
+.namecard {
   position: relative; background: var(--mock-white); border-radius: 14px; box-shadow: var(--shadow-lg);
   overflow: hidden;
 }
@@ -145,3 +145,6 @@ body { background: var(--color-bg); }
 .badge-name { font-size: 26px; min-height: 60px; font-weight: 600; }
 .badge-fields .actions { margin-top: var(--space-6); }
 .badge-foot { display: flex; justify-content: flex-end; margin-top: var(--space-4); }
+
+/* 案6：下の余白を詰めて1画面に収める */
+.v6 .p-wide { margin-bottom: var(--space-6); gap: var(--space-4); }
