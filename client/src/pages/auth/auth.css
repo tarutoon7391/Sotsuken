@@ -107,11 +107,13 @@
    03 プロフィール設定
    ============================================================ */
 
+/* 中身はヘッダーの下の領域の真ん中（上下・左右とも）に置く。上に寄せると下半分が空いて寂しく見えるため */
 .me-main {
   flex: 1;
   display: flex;
   justify-content: center;
-  padding: var(--space-4) var(--space-6) 96px;
+  align-items: center;
+  padding: var(--space-6) var(--space-6) var(--space-8);
 }
 .me-wrap {
   width: min(1040px, 100%);
@@ -189,6 +191,8 @@
 /* 幅が狭いとき：見本を設定の下に回す */
 @container app (max-width: 900px) {
   .me-cols { grid-template-columns: 1fr; gap: var(--space-6); }
+  /* 1列のときは縦に長いので、上から並べる */
+  .me-main { align-items: flex-start; padding-bottom: 96px; }
 }
 @container app (max-width: 480px) {
   .me-main { padding: var(--space-4) var(--space-4) 96px; }
