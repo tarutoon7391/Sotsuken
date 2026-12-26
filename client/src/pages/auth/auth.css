@@ -111,30 +111,31 @@
   flex: 1;
   display: flex;
   justify-content: center;
-  padding: var(--space-8) var(--space-4) 96px;
+  padding: var(--space-4) var(--space-6) 96px;
 }
 .me-wrap {
-  width: min(760px, 100%);
+  width: min(1040px, 100%);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
 }
-/* — 枠：左にアイコン、右に表示名とロール（PC幅の余白を埋める） — */
+/* — 左に設定、右に「授業での見え方」（PC幅の余白を埋める。2026-12 トーンさん決定の案3） — */
+.me-cols { display: grid; grid-template-columns: 440px 1fr; gap: var(--space-8); align-items: start; }
+.me-col-form { display: flex; flex-direction: column; min-width: 0; }
 .me-card {
-  display: grid;
-  grid-template-columns: 220px 1fr;
-  gap: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
   padding: var(--space-8);
   background: var(--color-neutral-100);
   border: 1px solid var(--color-divider);
   border-radius: var(--radius-lg);
 }
 .me-section { display: flex; flex-direction: column; }
-.me-fields { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
 
-/* — アイコン（現在のプレビュー＋画像を選ぶ）：左の列に縦に並べる — */
-.icon-row { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; }
-.icon-actions { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); min-width: 0; }
+/* — アイコン（現在のプレビュー＋画像を選ぶ） — */
+.icon-row { display: flex; align-items: center; gap: var(--space-4); }
+.icon-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
 .icon-actions .field-hint { margin-top: 0; }
 .icon-actions .field-error { margin-top: 0; }
 
@@ -144,7 +145,7 @@
 .role-note { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--color-neutral-700); }
 
 /* — 保存（枠の右下）／ログアウト（枠の外。区切り線で離す） — */
-.me-actions { display: flex; justify-content: flex-end; margin-top: auto; }
+.me-actions { display: flex; justify-content: flex-end; }
 .me-actions .btn-save { min-width: 120px; }
 .me-foot {
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
@@ -155,12 +156,41 @@
 .me-foot .btn-logout:hover { color: var(--color-accent-2-700); background: var(--color-accent-2-100); border-color: var(--color-accent-2-300); }
 .me-foot .btn-admin { font-size: 13px; }
 
-/* 幅が狭いとき：枠の中を1列にする */
-@container app (max-width: 640px) {
-  .me-card { grid-template-columns: 1fr; gap: var(--space-6); padding: var(--space-4); }
+/* — 授業での見え方（見本）。映像枠は生徒画面（learn.css の .lr-video）と同じ見た目にそろえる — */
+.me-preview { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; padding-top: var(--space-2); }
+.me-preview .section-label { margin: 0; }
+.pv-hint { margin: calc(var(--space-3) * -1) 0 0; font-size: 12px; color: var(--color-neutral-700); }
+.pv-item { display: flex; flex-direction: column; gap: 6px; }
+.pv-cap { font-size: 11px; letter-spacing: .08em; color: var(--color-neutral-600); }
+.pv-video {
+  position: relative; height: 230px; border-radius: var(--radius-lg); overflow: hidden;
+  display: grid; place-items: center;
+  background: radial-gradient(ellipse at 50% 40%, var(--color-neutral-800) 0%, var(--color-neutral-900) 70%);
+}
+.pv-video-label {
+  position: absolute; top: 12px; left: 12px; font-size: 12px; padding: 4px var(--space-2);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-neutral-900) 70%, transparent); color: var(--color-surface);
+}
+.pv-video-who { text-align: center; color: var(--color-neutral-400); font-size: 14px; }
+.pv-video-face {
+  width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 12px;
+  background: var(--color-neutral-700); color: var(--color-surface);
+  display: grid; place-items: center; font-size: 36px; font-weight: 600;
+}
+.pv-box {
+  background: var(--color-neutral-100); border: 1px solid var(--color-divider);
+  border-radius: var(--radius-lg); padding: var(--space-2);
+}
+.pv-line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3); }
+
+/* 幅が狭いとき：見本を設定の下に回す */
+@container app (max-width: 900px) {
+  .me-cols { grid-template-columns: 1fr; gap: var(--space-6); }
 }
 @container app (max-width: 480px) {
   .me-main { padding: var(--space-4) var(--space-4) 96px; }
+  .me-card { padding: var(--space-4); }
   .app-header .header-title { font-size: 16px; }
   .app-header .person-name { display: none; }
   .back-link { padding: 0; width: 36px; height: 36px; }

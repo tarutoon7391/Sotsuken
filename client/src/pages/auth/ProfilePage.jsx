@@ -1,12 +1,12 @@
 // プロフィール設定 — 担当：W5（デザイン：docs/design/03_プロフィール設定）
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { LIMITS } from '@sotsuken/shared/constants';
+import { LIMITS, ROLES } from '@sotsuken/shared/constants';
 import { post, put, upload } from '../../api/client.js';
 import RequireLogin, { useCurrentUser } from '../../components/shared/RequireLogin.jsx';
 import Avatar from '../../components/shared/Avatar.jsx';
 import RoleBadge from '../../components/shared/RoleBadge.jsx';
-import { formatBytes } from '../../components/shared/format.js';
+import { formatBytes, formatTime } from '../../components/shared/format.js';
 import { APP_NAME } from './PasswordInput.jsx';
 import './auth.css';
 
@@ -32,6 +32,75 @@ function LockIcon() {
   );
 }
 
+/**
+ * 授業での見え方（見本）。いま入力している表示名とアイコンで、授業中の画面にどう出るかを並べる。
+ * - 先生：生徒側の映像枠（映像が出る前の表示）／チャット／画面右上
+ * - 生徒：チャット／先生の出席一覧／画面右上
+ * 見本なので押せるものは置かない。
+ */
+function ClassPreview({ user }) {
+  const isTeacher = user.role === ROLES.TEACHER;
+  const now = useMemo(() => formatTime(new Date().toISOString()), []);
+  return (
+    <aside className="me-preview" aria-label="授業での見え方（見本）">
+      <h6 className="section-label">授業での見え方</h6>
+      <p className="pv-hint">表示名を書き換えると、ここもすぐ変わります</p>
+
+      {isTeacher && (
+        <div className="pv-item">
+          <span className="pv-cap">生徒の画面（映像が出る前）</span>
+          <div className="pv-video">
+            <span className="pv-video-label">先生の画面</span>
+            <div className="pv-video-who">
+              <div className="pv-video-face">{Array.from(user.name)[0]}</div>
+              {user.name}（先生）
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="pv-item">
+        <span className="pv-cap">チャット</span>
+        <div className="pv-box">
+          <div className={`msg${isTeacher ? ' is-teacher' : ''} is-mine`}>
+            <div className="msg-head">
+              <Avatar user={user} size={22} />
+              <span className="name">{user.name}</span>
+              <RoleBadge role={user.role} />
+              <span className="time">{now}</span>
+            </div>
+            <div className="msg-body">{isTeacher ? 'それでは、授業を始めます。' : 'よろしくお願いします。'}</div>
+          </div>
+        </div>
+      </div>
+
+      {!isTeacher && (
+        <div className="pv-item">
+          <span className="pv-cap">先生の出席一覧</span>
+          <div className="pv-box pv-line">
+            <span className="person">
+              <Avatar user={user} size={26} />
+              <span className="person-name">{user.name}</span>
+            </span>
+            <span className="tag tag-accent">出席</span>
+          </div>
+        </div>
+      )}
+
+      <div className="pv-item">
+        <span className="pv-cap">画面の右上</span>
+        <div className="pv-box pv-line">
+          <span className="person">
+            <Avatar user={user} size={32} />
+            <span className="person-name">{user.name}</span>
+            <RoleBadge role={user.role} />
+          </span>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
 export default function ProfilePage() {
   return (
     <RequireLogin>
@@ -51,6 +120,8 @@ function ProfileBody() {
   const fileRef = useRef(null);
   // 表示名を変えたときだけ保存できるようにする（変えていないのに押せると、保存されたか分かりにくい）
   const dirty = name.trim() !== user.name;
+  // 右の見本には、入力中の表示名をそのまま出す（空のときは今の名前）
+  const previewUser = { ...user, name: name.trim() || user.name };
 
   async function handleIcon(e) {
     const file = e.target.files && e.target.files[0];
@@ -123,66 +194,71 @@ function ProfileBody() {
         <div className="me-wrap">
           {message && <div className="form-ok" role="status">{message}</div>}
 
-          {/* 枠の中：左にアイコン、右に表示名とロール */}
-          <form className="me-card" onSubmit={handleSave} noValidate>
-            <section className="me-section me-icon">
-              <h6 className="section-label">アイコン</h6>
-              <div className="icon-row">
-                <Avatar user={user} size={120} />
-                <div className="icon-actions">
-                  <input ref={fileRef} type="file" accept={ICON_MIMES.join(',')} hidden onChange={handleIcon} />
-                  <button className="btn btn-secondary" type="button" onClick={() => fileRef.current.click()}>
-                    画像を選ぶ
+          <div className="me-cols">
+            {/* 左：設定 */}
+            <div className="me-col-form">
+              <form className="me-card" onSubmit={handleSave} noValidate>
+                <section className="me-section">
+                  <h6 className="section-label">アイコン</h6>
+                  <div className="icon-row">
+                    <Avatar user={user} size={72} />
+                    <div className="icon-actions">
+                      <input ref={fileRef} type="file" accept={ICON_MIMES.join(',')} hidden onChange={handleIcon} />
+                      <button className="btn btn-secondary" type="button" onClick={() => fileRef.current.click()}>
+                        画像を選ぶ
+                      </button>
+                      <div className="field-hint">JPG・PNG。{formatBytes(LIMITS.ICON_MAX_BYTES)}までです</div>
+                      {iconError && <div className="field-error" role="alert">{iconError}</div>}
+                    </div>
+                  </div>
+                </section>
+
+                <section className="me-section">
+                  <h6 className="section-label">表示名</h6>
+                  <div className="field">
+                    <input
+                      className="input"
+                      aria-label="表示名"
+                      type="text"
+                      autoComplete="nickname"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      aria-invalid={nameError ? 'true' : undefined}
+                    />
+                    <div className="field-error">{nameError}</div>
+                  </div>
+                </section>
+
+                <section className="me-section">
+                  <h6 className="section-label">ロール</h6>
+                  <div className="role-row">
+                    <RoleBadge role={user.role} />
+                    <span className="role-note"><LockIcon /> ロールは登録後に変更できません</span>
+                  </div>
+                </section>
+
+                <div className="me-actions">
+                  <button className="btn btn-primary btn-save" type="submit" disabled={!dirty || busy}>
+                    {busy ? '保存中…' : '保存'}
                   </button>
-                  <div className="field-hint">JPG・PNG。{formatBytes(LIMITS.ICON_MAX_BYTES)}までです</div>
-                  {iconError && <div className="field-error" role="alert">{iconError}</div>}
                 </div>
-              </div>
-            </section>
+              </form>
 
-            <div className="me-fields">
-              <section className="me-section">
-                <h6 className="section-label">表示名</h6>
-                <div className="field">
-                  <input
-                    className="input"
-                    aria-label="表示名"
-                    type="text"
-                    autoComplete="nickname"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    aria-invalid={nameError ? 'true' : undefined}
-                  />
-                  <div className="field-error">{nameError}</div>
-                </div>
-              </section>
-
-              <section className="me-section">
-                <h6 className="section-label">ロール</h6>
-                <div className="role-row">
-                  <RoleBadge role={user.role} />
-                  <span className="role-note"><LockIcon /> ロールは登録後に変更できません</span>
-                </div>
-              </section>
-
-              <div className="me-actions">
-                <button className="btn btn-primary btn-save" type="submit" disabled={!dirty || busy}>
-                  {busy ? '保存中…' : '保存'}
+              {/* ログアウトは保存と押し間違えないよう、枠の外に区切って置く */}
+              <div className="me-foot">
+                {user.is_admin ? (
+                  <Link className="btn btn-ghost btn-admin" to="/admin/users">ユーザー管理</Link>
+                ) : (
+                  <span />
+                )}
+                <button className="btn btn-secondary btn-logout" type="button" onClick={handleLogout}>
+                  ログアウト
                 </button>
               </div>
             </div>
-          </form>
 
-          {/* ログアウトは保存と押し間違えないよう、枠の外に区切って置く */}
-          <div className="me-foot">
-            {user.is_admin ? (
-              <Link className="btn btn-ghost btn-admin" to="/admin/users">ユーザー管理</Link>
-            ) : (
-              <span />
-            )}
-            <button className="btn btn-secondary btn-logout" type="button" onClick={handleLogout}>
-              ログアウト
-            </button>
+            {/* 右：授業での見え方（見本） */}
+            <ClassPreview user={previewUser} />
           </div>
         </div>
       </main>
