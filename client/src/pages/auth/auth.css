@@ -91,12 +91,15 @@
 /* — 横に2つ並べる入力欄（会員登録のパスワードと確認） — */
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); align-items: start; }
 
-@container app (max-width: 480px) {
-  .auth { padding: var(--space-6) var(--space-4) 96px; align-items: start; }
-  /* 狭いときはカードを縦積み（アイコンが上）に戻し、入力欄も1列にする */
+/* 説明文が横長のカードに収まらなくなる幅では、カードを縦積み（アイコンが上）に戻す */
+@container app (max-width: 540px) {
   .role-card { flex-direction: column; gap: 6px; min-height: 112px; padding: var(--space-3) var(--space-2); text-align: center; }
   .role-card .role-text { align-items: center; }
+}
+@container app (max-width: 480px) {
+  .auth { padding: var(--space-6) var(--space-4) 96px; align-items: start; }
   .role-card .role-title { font-size: 16px; }
+  /* スマホ幅では入力欄も1列にする */
   .field-row { grid-template-columns: 1fr; gap: var(--space-4); }
 }
 
