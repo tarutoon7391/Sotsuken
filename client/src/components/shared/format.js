@@ -33,6 +33,22 @@ export function formatDateTime(iso) {
   });
 }
 
+/** ISO 文字列 → 日本時間の日付だけの文字列（同じ日かどうかの比較用） */
+function jstDateKey(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('ja-JP', { timeZone: TIME_ZONE });
+}
+
+/** 開始〜終了 → "12/23(水) 10:00〜11:30"（同じ日なら終了は時刻だけ・日本時間） */
+export function formatDateRange(startIso, endIso) {
+  const start = formatDateTime(startIso);
+  const sameDay = !!start && jstDateKey(startIso) === jstDateKey(endIso);
+  const end = sameDay ? formatTime(endIso) : formatDateTime(endIso);
+  if (!start || !end) return start || end;
+  return `${start}〜${end}`;
+}
+
 /** 秒 → "m:ss"（1時間以上は "h:mm:ss"） */
 export function formatDuration(sec) {
   const s = Math.max(0, Math.floor(Number(sec) || 0));

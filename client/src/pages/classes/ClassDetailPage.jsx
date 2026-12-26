@@ -8,10 +8,11 @@ import { del, get, patch, post } from '../../api/client.js';
 import MaterialPreview from '../../components/shared/MaterialPreview.jsx';
 import RequireLogin, { useCurrentUser } from '../../components/shared/RequireLogin.jsx';
 import Avatar from '../../components/shared/Avatar.jsx';
+import Chalkboard from '../../components/shared/Chalkboard.jsx';
 import RoleBadge from '../../components/shared/RoleBadge.jsx';
 import useToast from '../../components/shared/useToast.jsx';
 import useEscape from '../../components/shared/useEscape.js';
-import { formatDateTime, formatBytes, formatJoinCode } from '../../components/shared/format.js';
+import { formatDateRange, formatDateTime, formatBytes, formatJoinCode } from '../../components/shared/format.js';
 import { lessonPath } from './ClassListPage.jsx';
 import './classes.css';
 
@@ -30,9 +31,9 @@ function ClassDetailBody() {
   const [cls, setCls] = useState(null);
   const [lessons, setLessons] = useState(null);
   const [tags, setTags] = useState([]);
-  const [members, setMembers] = useState([]);
+  const [members, setMembers] = useState(null); // 先生のみ取得。読み込み前は null
   const [tagFilter, setTagFilter] = useState('');
-  const [membersOpen, setMembersOpen] = useState(false); // メンバー一覧パネルの開閉（初期は閉）
+  const [membersOpen, setMembersOpen] = useState(false); // 狭い画面用のメンバー一覧パネルの開閉（初期は閉）
   const membersRef = useRef(null);
   const [dialog, setDialog] = useState(null); // { lesson?: LessonSummary }（lesson があれば編集）
   const [openFiles, setOpenFiles] = useState(null);
@@ -79,7 +80,9 @@ function ClassDetailBody() {
   const hasLive = !!cls.live_lesson_id;
   const planned = lessons.filter((l) => l.status === LESSON_STATUS.PREPARING);
   const done = lessons.filter((l) => l.status === LESSON_STATUS.ENDED);
-  const students = members.filter((m) => m.role === ROLES.STUDENT);
+  const students = (members || []).filter((m) => m.role === ROLES.STUDENT);
+  // 黒板のクラス名の下：先生には生徒の人数、生徒には先生の名前
+  const boardSub = isTeacher ? (members ? `生徒 ${students.length}人` : '') : `${cls.teacher.name} 先生`;
 
   function copyCode() {
     if (navigator.clipboard) navigator.clipboard.writeText(formatJoinCode(cls.join_code)).catch(() => {});
@@ -93,17 +96,7 @@ function ClassDetailBody() {
       <header className="app-header">
         <div className="hdr-left">
           <Link className="hdr-back" to="/classes">← <span>クラス一覧へ戻る</span></Link>
-          <h1 className="hdr-title">{cls.name}</h1>
-          {isTeacher && cls.join_code && (
-            <div className="code-row">
-              <div className="join-code">
-                <span className="join-code-label">参加コード</span>
-                <span className="join-code-value">{formatJoinCode(cls.join_code)}</span>
-                <button type="button" className="btn btn-secondary btn-sm" onClick={copyCode}>コピー</button>
-              </div>
-              <span className="hint small muted">生徒はクラス一覧の「参加コードで参加」からこのコードを入力します</span>
-            </div>
-          )}
+          <h1 className="hdr-title">クラス詳細</h1>
         </div>
         <span className="hdr-spacer" />
         {hasLive && <span className="status"><span className="dot dot-live" />授業中</span>}
@@ -115,6 +108,7 @@ function ClassDetailBody() {
       </header>
 
       <main className="app-main">
+        {/* 狭い画面だけ：メンバー一覧は右上のボタンから開く（広い画面では右の列に出したままにする） */}
         <div className="members-dropdown" ref={membersRef}>
           <button
             type="button"
@@ -127,56 +121,38 @@ function ClassDetailBody() {
           </button>
           {membersOpen && (
             <aside id="membersPanel" className="members members-panel">
-              <div className="member-group">
-                <div className="member-list">
-                  <span className="person">
-                    <Avatar user={{ ...cls.teacher, role: ROLES.TEACHER }} />
-                    <span className="person-name">{cls.teacher.name}</span>
-                    <RoleBadge role={ROLES.TEACHER} />
-                    {cls.teacher.id === user.id && <span className="me-mark">（自分）</span>}
-                  </span>
-                </div>
-              </div>
-              {isTeacher ? (
-                <div className="member-group">
-                  <h6 className="section-label">生徒 <span className="count">{students.length}</span></h6>
-                  <div className="member-list">
-                    {students.length === 0 && <p className="small muted">まだ生徒はいません。参加コードを伝えてください。</p>}
-                    {students.map((m) => (
-                      <span key={m.id} className="person">
-                        <Avatar user={m} />
-                        <span className="person-name">{m.name}</span>
-                        <RoleBadge role={m.role} />
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                // メンバー一覧 API は先生専用（docs/04）。生徒には自分だけ表示する
-                <div className="member-group">
-                  <h6 className="section-label">生徒</h6>
-                  <div className="member-list">
-                    <span className="person">
-                      <Avatar user={user} />
-                      <span className="person-name">{user.name}</span>
-                      <RoleBadge role={user.role} />
-                      <span className="me-mark">（自分）</span>
-                    </span>
-                  </div>
-                </div>
-              )}
+              <MemberList cls={cls} user={user} students={students} />
             </aside>
           )}
         </div>
 
         <div className="detail-wrap">
+          <Chalkboard className="cl-board cd-board">
+            <div className="cl-board-inner">
+              <h2 className="cl-board-name">{cls.name}</h2>
+              <p className="cl-board-sub">{boardSub}</p>
+            </div>
+          </Chalkboard>
+
+          {isTeacher && cls.join_code && (
+            <div className="code-row">
+              <div className="join-code">
+                <span className="join-code-label">参加コード</span>
+                <span className="join-code-value">{formatJoinCode(cls.join_code)}</span>
+                <button type="button" className="btn btn-secondary btn-sm" onClick={copyCode}>コピー</button>
+              </div>
+              <span className="hint small muted">生徒はクラス一覧の「参加コードで参加」からこのコードを入力します</span>
+            </div>
+          )}
+
+          <div className="cd-cols">
           <section>
             {hasLive && (
               <div className="card live-hero">
                 <div><span className="live-tag"><span className="dot dot-live" />授業中</span></div>
                 <h4>{live ? live.title : '開催中の授業'}</h4>
                 {live && live.started_at && (
-                  <div className="live-meta">🕒 {formatDateTime(live.started_at)} 開始</div>
+                  <div className="live-meta"><ClockIcon /> {formatDateTime(live.started_at)} 開始</div>
                 )}
                 {live && <LessonTags tags={live.tags} />}
                 <div className="live-actions">
@@ -277,6 +253,11 @@ function ClassDetailBody() {
             )}
           </section>
 
+          <aside className="members cd-members" aria-label="メンバー">
+            <h6 className="section-label">メンバー{isTeacher && members && <span className="count">{students.length + 1}</span>}</h6>
+            <MemberList cls={cls} user={user} students={students} />
+          </aside>
+          </div>
         </div>
       </main>
 
@@ -300,6 +281,71 @@ function ClassDetailBody() {
   );
 }
 
+/** メンバー一覧の中身（先生 → 生徒）。右の列と、狭い画面のパネルの両方で使う */
+function MemberList({ cls, user, students }) {
+  const isTeacher = user.role === ROLES.TEACHER;
+  return (
+    <>
+      <div className="member-group">
+        <div className="member-list">
+          <span className="person">
+            <Avatar user={{ ...cls.teacher, role: ROLES.TEACHER }} />
+            <span className="person-name">{cls.teacher.name}</span>
+            <RoleBadge role={ROLES.TEACHER} />
+            {cls.teacher.id === user.id && <span className="me-mark">（自分）</span>}
+          </span>
+        </div>
+      </div>
+      {isTeacher ? (
+        <div className="member-group">
+          <h6 className="section-label">生徒 <span className="count">{students.length}</span></h6>
+          <div className="member-list">
+            {students.length === 0 && <p className="small muted">まだ生徒はいません。参加コードを伝えてください。</p>}
+            {students.map((m) => (
+              <span key={m.id} className="person">
+                <Avatar user={m} />
+                <span className="person-name">{m.name}</span>
+                <RoleBadge role={m.role} />
+              </span>
+            ))}
+          </div>
+        </div>
+      ) : (
+        // メンバー一覧 API は先生専用（docs/04）。生徒には自分だけ表示する
+        <div className="member-group">
+          <h6 className="section-label">生徒</h6>
+          <div className="member-list">
+            <span className="person">
+              <Avatar user={user} />
+              <span className="person-name">{user.name}</span>
+              <RoleBadge role={user.role} />
+              <span className="me-mark">（自分）</span>
+            </span>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+/* 行の中の小さな線のアイコン（色は文字色に合わせる） */
+function LineIcon({ children }) {
+  return (
+    <svg className="line-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {children}
+    </svg>
+  );
+}
+function CalendarIcon() {
+  return <LineIcon><rect x="2" y="3" width="12" height="11" rx="1.5" /><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" /></LineIcon>;
+}
+function ClockIcon() {
+  return <LineIcon><circle cx="8" cy="8" r="6" /><path d="M8 4.5V8l2.5 1.5" /></LineIcon>;
+}
+function ClipIcon() {
+  return <LineIcon><path d="M13 7.5 8 12.5a3 3 0 0 1-4.2-4.2l5.4-5.4a2 2 0 0 1 2.8 2.8L6.7 11a1 1 0 0 1-1.4-1.4L10 5" /></LineIcon>;
+}
+
 function LessonTags({ tags }) {
   if (!tags || tags.length === 0) return null;
   return (
@@ -313,16 +359,14 @@ function LessonRow({ lesson, user, hasLive, filesOpen, onToggleFiles, onEdit }) 
   const navigate = useNavigate();
   const isTeacher = user.role === ROLES.TEACHER;
   const isDone = lesson.status === LESSON_STATUS.ENDED;
-  const when = isDone
-    ? `${formatDateTime(lesson.started_at)} 〜 ${formatDateTime(lesson.ended_at)}`
-    : '開始前';
+  const isPlanned = lesson.status === LESSON_STATUS.PREPARING;
 
   let action = null;
   if (lesson.status === LESSON_STATUS.PREPARING && isTeacher) {
     // 開始（POST start）は先生画面の「配信開始」で行う。ここでは先生画面（開始前の状態）を開く
     action = (
       <>
-        <button type="button" className="btn btn-primary btn-sm" disabled={hasLive} onClick={() => navigate(lessonPath(lesson.id, user.role))}>
+        <button type="button" className="btn btn-primary" disabled={hasLive} onClick={() => navigate(lessonPath(lesson.id, user.role))}>
           ▶ 開始する
         </button>
         {hasLive && <span className="why">開催中の授業を終了すると開始できます</span>}
@@ -330,7 +374,7 @@ function LessonRow({ lesson, user, hasLive, filesOpen, onToggleFiles, onEdit }) 
     );
   } else if (lesson.status === LESSON_STATUS.PREPARING) {
     // 生徒：開始前の授業は待機画面（/learn が preparing を見て出し分ける）
-    action = <Link className="btn btn-ghost btn-sm" to={lessonPath(lesson.id, user.role)}>入室して待つ</Link>;
+    action = <Link className="btn btn-secondary" to={lessonPath(lesson.id, user.role)}>入室して待つ</Link>;
   } else if (isDone && isTeacher) {
     action = <Link className="btn btn-ghost btn-sm" to={`/lessons/${lesson.id}/result`}>結果を見る</Link>;
   } else if (isDone) {
@@ -344,17 +388,20 @@ function LessonRow({ lesson, user, hasLive, filesOpen, onToggleFiles, onEdit }) 
   }
 
   return (
-    <div className={`lesson-row${isDone ? ' is-done' : ''}`}>
+    <div className={`lesson-row${isDone ? ' is-done' : ''}${isPlanned ? ' is-planned' : ''}`}>
       <div className="lesson-main">
         <div className="lesson-title">{lesson.title}</div>
-        <div className="lesson-when">📅 {when}</div>
+        <div className="lesson-when">
+          {isDone ? <><CalendarIcon /> {formatDateRange(lesson.started_at, lesson.ended_at)}</> : '開始前'}
+        </div>
         <LessonTags tags={lesson.tags} />
       </div>
       <div className="lesson-actions">
         <div className="lesson-links">
-          {isDone && (
+          {/* 資料が1件も無い授業には出さない */}
+          {isDone && lesson.material_count > 0 && (
             <button type="button" className="btn btn-ghost btn-sm" aria-expanded={!!filesOpen} onClick={onToggleFiles}>
-              📎 資料 {lesson.material_count} {filesOpen ? '▲' : '▼'}
+              <ClipIcon /> 資料 {lesson.material_count} {filesOpen ? '▲' : '▼'}
             </button>
           )}
           {isTeacher && (

@@ -24,13 +24,13 @@
 .class-list-page .cl-item-sub:empty { display: none; }
 .class-list-page .cl-item .dot-live { background: var(--color-accent-2); }
 
-/* 右：選んだクラスの中身（上に黒板、その下に参加コード・クラス詳細への入口・最近の授業） */
+/* 右：選んだクラスの中身（上に黒板、その下に参加コード・クラス詳細への入口・最近の授業）。黒板の中身（.cl-board〜）はクラス詳細でも使う */
 .class-list-page .cl-detail { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-6); min-width: 0; }
-.class-list-page .cl-board { width: 100%; min-height: 250px; display: flex; align-items: center; justify-content: center; }
-.class-list-page .cl-board-inner { text-align: center; padding: var(--space-8) var(--space-6) var(--space-6); min-width: 0; }
-.class-list-page .cl-board-name { margin: 0; font-family: inherit; font-weight: 400; font-size: clamp(30px, 4vw, 52px); line-height: 1.25; letter-spacing: .06em; overflow-wrap: anywhere; }
-.class-list-page .cl-board-sub { margin: 6px 0 0; font-size: 18px; opacity: .9; }
-.class-list-page .cl-board-sub:empty { display: none; }
+.classes-page .cl-board { width: 100%; min-height: 250px; display: flex; align-items: center; justify-content: center; }
+.classes-page .cl-board-inner { text-align: center; padding: var(--space-8) var(--space-6) var(--space-6); min-width: 0; }
+.classes-page .cl-board-name { margin: 0; font-family: inherit; font-weight: 400; font-size: clamp(30px, 4vw, 52px); line-height: 1.25; letter-spacing: .06em; overflow-wrap: anywhere; }
+.classes-page .cl-board-sub { margin: 6px 0 0; font-size: 18px; opacity: .9; }
+.classes-page .cl-board-sub:empty { display: none; }
 .class-list-page .cl-board-next { margin-top: var(--space-4); color: var(--color-chalk-yellow); font-size: 20px; line-height: 1.5; }
 .class-list-page .cl-board-label { margin: 0; font-size: 15px; opacity: .85; }
 .class-list-page .cl-board-list { list-style: none; margin: 0; padding: 0; }
@@ -59,29 +59,34 @@
   .class-list-page .cl-sidebar { position: static; }
   .class-list-page .cl-live { flex-direction: column; align-items: stretch; padding: var(--space-4); }
   .class-list-page .cl-row-when { width: auto; }
-  .class-list-page .cl-board { min-height: 190px; }
+  .classes-page .cl-board { min-height: 190px; }
   .class-list-page .cl-board-next { font-size: 17px; }
 }
 
 /* 参加コードの入力欄（大きく・等幅っぽく） */
 .classes-page .input-code { font-size: 22px; letter-spacing: .15em; text-align: center; min-height: 52px; }
 
-.classes-page .detail-wrap { width: 100%; margin-top: var(--space-3); }
+.classes-page .line-icon { flex: none; vertical-align: -2px; }
 
-/* メンバー一覧：画面右上（ヘッダーの自分の名前のすぐ下）に固定するプルダウン */
-.classes-page .members-dropdown { position: fixed; top: 60px; right: var(--space-6); z-index: 20; display: flex; flex-direction: column; align-items: flex-end; }
+/* ---- 05 クラス詳細：上に黒板、その下の左に授業・右にメンバー（クラス一覧と同じ幅で中央に置く） ---- */
+.class-detail-page .detail-wrap { max-width: 1200px; margin: var(--space-4) auto 0; display: flex; flex-direction: column; gap: var(--space-6); }
+.class-detail-page .cd-board { min-height: 200px; }
+.class-detail-page .cd-cols { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--space-8); align-items: start; }
+/* 右：メンバー（広い画面では出したまま。長いときはこの中だけスクロール） */
+.class-detail-page .cd-members { box-sizing: border-box; background: var(--color-surface); border-radius: var(--radius-md); padding: var(--space-4); position: sticky; top: var(--space-4); max-height: calc(100vh - 2 * var(--space-4)); overflow-y: auto; }
+.class-detail-page .cd-members .member-group:last-child { margin-bottom: 0; }
+
+/* メンバー一覧（狭い画面だけ）：画面右上（ヘッダーの自分の名前のすぐ下）に固定するプルダウン。広い画面では右の列（.cd-members）に出す */
+.classes-page .members-dropdown { position: fixed; top: 60px; right: var(--space-6); z-index: 20; display: none; flex-direction: column; align-items: flex-end; }
 .classes-page .members-toggle { white-space: nowrap; }
 .classes-page .members-panel { position: absolute; top: 100%; right: 0; margin-top: var(--space-1); width: 300px; max-width: calc(100vw - 2 * var(--space-6)); max-height: min(60vh, 420px); overflow-y: auto; padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-lg); }
 
-/* 05 クラス詳細のヘッダー左：戻るリンク（小さく1行）→ クラス名（最大の見出し）→ 参加コード枠 */
-.class-detail-page .app-header { align-items: flex-start; }
-.class-detail-page .app-header .hdr-left { gap: var(--space-1); }
-.class-detail-page .app-header .hdr-back { font-size: 12px; align-self: flex-start; }
-.class-detail-page .app-header .hdr-title { margin: 0; font-size: 32px; line-height: 1.2; }
-.class-detail-page .app-header .person { margin-top: 6px; }
+/* 05 クラス詳細のヘッダー左：戻るリンク（小さく1行）→ 画面名（クラス名は下の黒板に大きく書く） */
+.class-detail-page .app-header .hdr-back { font-size: 11px; align-self: flex-start; }
+.class-detail-page .app-header .hdr-title { margin: 0; }
 .class-detail-page .app-header .hdr-spacer { margin-left: auto; }
-/* 参加コード（先生のみ）：1行の小さな枠。説明文は目立たない補足として右横に置く */
-.classes-page .code-row { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-1); }
+/* 参加コード（先生のみ）：黒板のすぐ下に1行の小さな枠。説明文は目立たない補足として右横に置く */
+.classes-page .code-row { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
 .classes-page .code-row .hint { margin: 0; font-size: 11px; }
 
 /* 開催中の授業（いちばん上に大きく） */
@@ -102,7 +107,11 @@
 .classes-page .lesson-row .lesson-title { font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: 16px; line-height: 1.3; }
 .classes-page .lesson-row .lesson-when { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-neutral-700); }
 .classes-page .lesson-row .lesson-when .ph { color: var(--color-neutral-500); }
-.classes-page .lesson-row.is-done .lesson-title { color: var(--color-neutral-700); }
+/* 予定の授業：カードにして目立たせる（先生はここから開始する） */
+.classes-page .lesson-row.is-planned { padding: var(--space-4) var(--space-6); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: inset 3px 0 0 var(--color-accent), var(--shadow-sm); }
+.classes-page .lesson-row.is-planned + .lesson-row.is-planned { border-top: 0; margin-top: var(--space-2); }
+.classes-page .lesson-row.is-planned .lesson-title { font-size: 20px; }
+.classes-page .lesson-row.is-planned .lesson-links { gap: var(--space-3); }
 .classes-page .lesson-row .lesson-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .classes-page .lesson-row .why { font-size: 11px; color: var(--color-neutral-600); white-space: nowrap; }
 
@@ -170,8 +179,16 @@
 }
 .classes-page .join-code-label { font-size: 12px; color: var(--color-neutral-700); white-space: nowrap; }
 .classes-page .join-code-value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; letter-spacing: .1em; line-height: 1; }
+/* メンバーの列を置けない幅：1列にして、メンバーは右上のボタンから開く */
+@media (max-width: 1000px) {
+  .class-detail-page .cd-cols { grid-template-columns: 1fr; }
+  .class-detail-page .cd-members { display: none; }
+  .classes-page .members-dropdown { display: flex; }
+}
 @media (max-width: 800px) {
   .classes-page .members-dropdown { right: 14px; }
+  .class-detail-page .cd-board { min-height: 170px; }
+  .classes-page .lesson-row.is-planned { padding: var(--space-4); }
   .classes-page .lesson-row { align-items: flex-start; flex-direction: column; gap: 8px; }
   .classes-page .lesson-row .lesson-actions { flex-direction: row; align-items: center; width: 100%; }
   .classes-page .lesson-links { justify-content: flex-start; }
