@@ -1,7 +1,8 @@
 /* 04 クラス一覧 / 05 クラス詳細（docs/design/04・05 の CSS より。スマホ表示はメディアクエリで切り替える） */
 
 /* ---- 04 クラス一覧：左にクラス、右に選んだクラスの中身（2カラム） ---- */
-.class-list-page .cl-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--space-8); align-items: start; max-width: 1200px; margin: var(--space-4) auto 0; }
+/* 上の余白は画面の高さに合わせて少し広げ、全体を縦の中央に寄せる（クラスを切り替えても位置が動かないよう、真ん中ぴったりにはしない） */
+.class-list-page .cl-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--space-8); align-items: start; max-width: 1200px; margin: clamp(var(--space-4), 9vh, 96px) auto 0; }
 
 /* 左：クラスの一覧 */
 .class-list-page .cl-sidebar { background: var(--color-surface); border-radius: var(--radius-md); padding: var(--space-3) var(--space-2); position: sticky; top: var(--space-4); }
@@ -54,7 +55,7 @@
 
 /* タブレット・スマホ：1列にして、クラスの一覧を上に置く */
 @media (max-width: 800px) {
-  .class-list-page .cl-layout { grid-template-columns: 1fr; gap: var(--space-4); }
+  .class-list-page .cl-layout { grid-template-columns: 1fr; gap: var(--space-4); margin-top: var(--space-4); }
   .class-list-page .cl-sidebar { position: static; }
   .class-list-page .cl-live { flex-direction: column; align-items: stretch; padding: var(--space-4); }
   .class-list-page .cl-row-when { width: auto; }
