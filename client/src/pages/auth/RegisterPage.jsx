@@ -24,8 +24,8 @@ function RoleIcon({ role }) {
   return (
     <svg
       className="role-icon"
-      width="32"
-      height="32"
+      width="40"
+      height="40"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -37,10 +37,10 @@ function RoleIcon({ role }) {
       {role === ROLES.TEACHER ? (
         <>
           {/* 黒板の前に立つ人 */}
-          <rect x="11" y="3" width="11" height="9" rx="1" />
-          <path d="M14 15h5" />
-          <circle cx="6.5" cy="11" r="2.5" />
-          <path d="M2 21v-1.5a4.5 4.5 0 0 1 9 0V21" />
+          <rect x="10" y="3" width="12" height="10" rx="1" />
+          <path d="M13 6.5h6M13 9.5h4" />
+          <circle cx="6" cy="12" r="2.5" />
+          <path d="M1.5 21v-1a4.5 4.5 0 0 1 9 0v1" />
         </>
       ) : (
         <>
