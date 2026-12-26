@@ -1,5 +1,5 @@
 // クラス一覧 — 担当：W5（デザイン：docs/design/04_クラス一覧。2カラム案＝左にクラス、右に選んだクラスの中身）
-// API：GET /classes ／ 右側は GET /classes/:id, GET /classes/:id/lessons（どれも既存）
+// API：GET /classes ／ 右側は GET /classes/:id, GET /classes/:id/lessons, 先生のみ GET /classes/:id/members（どれも既存）
 //      作成 POST /classes ／ 参加 POST /classes/join
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -7,7 +7,7 @@ import { DEFAULTS, LESSON_STATUS, LIMITS, ROLES } from '@sotsuken/shared/constan
 import { get, post } from '../../api/client.js';
 import RequireLogin, { useCurrentUser } from '../../components/shared/RequireLogin.jsx';
 import AppHeader from '../../components/shared/AppHeader.jsx';
-import Avatar from '../../components/shared/Avatar.jsx';
+import Chalkboard from '../../components/shared/Chalkboard.jsx';
 import useToast from '../../components/shared/useToast.jsx';
 import useEscape from '../../components/shared/useEscape.js';
 import { formatDateTime, formatJoinCode } from '../../components/shared/format.js';
@@ -168,12 +168,27 @@ function ClassListBody() {
   );
 }
 
-/** 右側：選んだクラスの中身（授業中なら入室、参加コード、これからの授業・最近の授業） */
+/** 右側：選んだクラスの中身（黒板にクラス名・これからの授業、その下に参加コード・クラス詳細への入口・最近の授業） */
 function ClassPreview({ classId, user, onCopied }) {
   const isTeacher = user.role === ROLES.TEACHER;
   const [cls, setCls] = useState(null);
   const [lessons, setLessons] = useState(null);
   const [error, setError] = useState('');
+  const [studentCount, setStudentCount] = useState(null); // 先生だけ。取れなければ出さない
+
+  useEffect(() => {
+    if (!isTeacher) return undefined;
+    let alive = true;
+    // 人数は黒板の補足なので、取れなくても画面は出す（メンバー一覧は先生のみの API）
+    get(`/classes/${classId}/members`)
+      .then((rows) => {
+        if (alive && Array.isArray(rows)) setStudentCount(rows.filter((m) => m.role === ROLES.STUDENT).length);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [classId, isTeacher]);
 
   useEffect(() => {
     let alive = true;
@@ -201,16 +216,37 @@ function ClassPreview({ classId, user, onCopied }) {
     onCopied();
   }
 
+  // 黒板の2行目：先生には生徒の人数、生徒には先生の名前
+  let boardSub = '';
+  if (!isTeacher) boardSub = `${cls.teacher.name} 先生`;
+  else if (studentCount !== null) boardSub = `生徒 ${studentCount}人`;
+
   return (
     <section className="cl-detail" aria-label={cls.name}>
-      <div className="cl-detail-head">
-        <div className="cl-detail-title">
-          <h3>{cls.name}</h3>
-          <span className="person">
-            <Avatar user={{ ...cls.teacher, role: ROLES.TEACHER }} size={22} />
-            <span className="person-name">{cls.teacher.name}</span>
-          </span>
+      {/* 黒板：クラス名と、これからの授業 */}
+      <Chalkboard className="cl-board">
+        <div className="cl-board-inner">
+          <h3 className="cl-board-name">{cls.name}</h3>
+          <p className="cl-board-sub">{boardSub}</p>
+          <div className="cl-board-next">
+            {cls.live_lesson_id ? (
+              <p className="cl-board-note">ただいま授業中</p>
+            ) : planned.length > 0 ? (
+              <>
+                <p className="cl-board-label">これからの授業</p>
+                <ul className="cl-board-list">
+                  {planned.map((l) => <li key={l.id}>{l.title}</li>)}
+                </ul>
+              </>
+            ) : (
+              <p className="cl-board-note">これからの授業は、まだありません</p>
+            )}
+          </div>
         </div>
+      </Chalkboard>
+
+      {/* 参加コード（先生のみ）と、クラス詳細への入口。授業中は「入室する」が主役なので控えめにする */}
+      <div className="cl-actions">
         {isTeacher && cls.join_code && (
           <div className="join-code">
             <span className="join-code-label">参加コード</span>
@@ -218,9 +254,15 @@ function ClassPreview({ classId, user, onCopied }) {
             <button type="button" className="btn btn-secondary btn-sm" onClick={copyCode}>コピー</button>
           </div>
         )}
+        <div className="cl-actions-right">
+          {isTeacher && !cls.live_lesson_id && <span className="small muted">授業の作成・開始はクラス詳細から</span>}
+          <Link className={`btn ${cls.live_lesson_id ? 'btn-secondary' : 'btn-primary'}`} to={`/classes/${cls.id}`}>
+            クラス詳細を開く →
+          </Link>
+        </div>
       </div>
 
-      {cls.live_lesson_id ? (
+      {cls.live_lesson_id && (
         <div className="card cl-live">
           <div className="cl-live-main">
             <span className="live-tag"><span className="dot dot-live" />授業中</span>
@@ -228,24 +270,6 @@ function ClassPreview({ classId, user, onCopied }) {
             {live && live.started_at && <span className="small muted">{formatDateTime(live.started_at)} 開始</span>}
           </div>
           <Link className="btn btn-primary btn-lg" to={lessonPath(cls.live_lesson_id, user.role)}>入室する</Link>
-        </div>
-      ) : (
-        <p className="cl-no-live muted">
-          {isTeacher ? 'いまは授業をしていません。授業の作成・開始はクラス詳細からできます' : 'いまは授業をしていません'}
-        </p>
-      )}
-
-      {planned.length > 0 && (
-        <div className="cl-block">
-          <h6 className="section-label">これからの授業</h6>
-          <ul className="cl-rows">
-            {planned.map((l) => (
-              <li key={l.id} className="cl-row">
-                <span className="cl-row-title">{l.title}</span>
-                <span className="cl-row-side small muted">準備中</span>
-              </li>
-            ))}
-          </ul>
         </div>
       )}
 
@@ -255,18 +279,29 @@ function ClassPreview({ classId, user, onCopied }) {
           <p className="small muted">まだ終わった授業はありません</p>
         ) : (
           <ul className="cl-rows">
-            {done.map((l) => (
-              <li key={l.id} className="cl-row">
-                <span className="cl-row-when small muted">{formatDateTime(l.started_at)}</span>
-                <span className="cl-row-title">{l.title}</span>
-                <span className="cl-row-side small muted">資料 {l.material_count || 0}件</span>
-              </li>
-            ))}
+            {done.map((l) => {
+              const cells = (
+                <>
+                  <span className="cl-row-when small muted">{formatDateTime(l.started_at)}</span>
+                  <span className="cl-row-title">{l.title}</span>
+                  {l.material_count > 0 && <span className="cl-row-side small muted">資料 {l.material_count}件</span>}
+                  {isTeacher && <span className="cl-row-go small">結果を見る →</span>}
+                </>
+              );
+              return (
+                <li key={l.id} className="cl-row-item">
+                  {/* 先生は行を押すと授業結果へ（結果の画面は先生のみ）。生徒は表示だけ */}
+                  {isTeacher ? (
+                    <Link className="cl-row" to={`/lessons/${l.id}/result`}>{cells}</Link>
+                  ) : (
+                    <div className="cl-row">{cells}</div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
-
-      <Link className="btn btn-secondary" to={`/classes/${cls.id}`}>クラス詳細を開く →</Link>
     </section>
   );
 }

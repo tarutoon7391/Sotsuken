@@ -205,3 +205,18 @@ a.person:hover .person-name { color: var(--color-accent-700); }
 }
 .mat-open:hover { background: color-mix(in srgb, var(--color-text) 7%, transparent); }
 .mat-open.is-active { border-color: var(--color-accent); background: var(--color-accent-100); }
+
+/* ---- 黒板（components/shared/Chalkboard.jsx）：色・枠・書体はログイン画面の黒板と同じ変数から取る ---- */
+.chalkboard {
+  position: relative; box-sizing: border-box;
+  background: var(--color-board); color: var(--color-chalk);
+  border: 12px solid var(--color-board-frame); border-radius: 6px;
+  font-family: var(--font-chalk);
+}
+.chalkboard-date { position: absolute; right: 24px; top: 16px; margin: 0; font-size: 16px; opacity: .8; }
+/* チョーク受けとチョーク3本 */
+.chalkboard-tray { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: color-mix(in srgb, var(--color-text) 35%, transparent); }
+.chalkboard-tray i { position: absolute; bottom: 10px; width: 30px; height: 6px; border-radius: 3px; background: var(--color-chalk); }
+.chalkboard-tray i:nth-child(1) { left: 48px; }
+.chalkboard-tray i:nth-child(2) { left: 88px; background: var(--color-chalk-yellow); }
+.chalkboard-tray i:nth-child(3) { left: 128px; background: var(--color-chalk-pink); }
