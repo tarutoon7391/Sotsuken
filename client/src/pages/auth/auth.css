@@ -26,12 +26,6 @@
 .user-chip .user-name { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .back-link { font-size: 13px; white-space: nowrap; }
 
-.auth {
-  flex: 1;
-  display: grid;
-  place-items: center;
-  padding: var(--space-8) var(--space-4) 96px;
-}
 .auth-panel {
   width: min(400px, 100%);
   display: flex;
@@ -97,7 +91,6 @@
   .role-card .role-text { align-items: center; }
 }
 @container app (max-width: 480px) {
-  .auth { padding: var(--space-6) var(--space-4) 96px; align-items: start; }
   .role-card .role-title { font-size: 16px; }
   /* スマホ幅では入力欄も1列にする */
   .field-row { grid-template-columns: 1fr; gap: var(--space-4); }
@@ -217,7 +210,7 @@
 .board-inner { text-align: center; padding: var(--space-8) var(--space-4); }
 .board-date { position: absolute; right: 28px; top: 22px; margin: 0; font-size: 18px; opacity: .8; }
 .board-name { margin: 0; font-family: inherit; font-weight: 400; font-size: 100px; line-height: 1.2; letter-spacing: .08em; }
-.board-tagline { margin: 12px 0 40px; font-size: 24px; opacity: .9; }
+.board-tagline { margin: 12px 0 var(--space-8); font-size: 24px; opacity: .9; }
 .board-note { margin: 0; font-size: 20px; color: var(--color-chalk-yellow); }
 /* チョーク受けとチョーク3本 */
 .board-tray { position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: color-mix(in srgb, var(--color-text) 35%, transparent); }

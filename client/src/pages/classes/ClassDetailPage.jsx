@@ -117,11 +117,11 @@ function ClassDetailBody() {
             aria-controls="membersPanel"
             onClick={() => setMembersOpen((o) => !o)}
           >
-            メンバー{isTeacher && `（${students.length + 1}）`} {membersOpen ? '▲' : '▼'}
+            メンバー{isTeacher && members && `（${students.length + 1}）`} {membersOpen ? '▲' : '▼'}
           </button>
           {membersOpen && (
             <aside id="membersPanel" className="members members-panel">
-              <MemberList cls={cls} user={user} students={students} />
+              <MemberList cls={cls} user={user} students={students} loading={isTeacher && members === null} />
             </aside>
           )}
         </div>
@@ -146,117 +146,117 @@ function ClassDetailBody() {
           </div>
 
           <div className="cd-cols">
-          <section>
-            {hasLive && (
-              <div className="card live-hero">
-                <div><span className="live-tag"><span className="dot dot-live" />授業中</span></div>
-                <h4>{live ? live.title : '開催中の授業'}</h4>
-                {live && live.started_at && (
-                  <div className="live-meta"><ClockIcon /> {formatDateTime(live.started_at)} 開始</div>
-                )}
-                {live && <LessonTags tags={live.tags} />}
-                <div className="live-actions">
-                  <Link className="btn btn-primary btn-lg" to={lessonPath(cls.live_lesson_id, user.role)}>入室する</Link>
-                  <span className="small muted">{isTeacher ? '先生画面が開きます' : '生徒画面が開きます'}</span>
+            <section>
+              {hasLive && (
+                <div className="card live-hero">
+                  <div><span className="live-tag"><span className="dot dot-live" />授業中</span></div>
+                  <h4>{live ? live.title : '開催中の授業'}</h4>
+                  {live && live.started_at && (
+                    <div className="live-meta"><ClockIcon /> {formatDateTime(live.started_at)} 開始</div>
+                  )}
+                  {live && <LessonTags tags={live.tags} />}
+                  <div className="live-actions">
+                    <Link className="btn btn-primary btn-lg" to={lessonPath(cls.live_lesson_id, user.role)}>入室する</Link>
+                    <span className="small muted">{isTeacher ? '先生画面が開きます' : '生徒画面が開きます'}</span>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {!noLessons && (
-              <div className="lessons-head">
-                <h6 className="section-label">授業 <span className="count">{lessons.length}</span></h6>
-                {isTeacher && (
-                  <button type="button" className="btn btn-secondary" onClick={() => setDialog({})}>＋ 授業を作成</button>
-                )}
-              </div>
-            )}
+              {!noLessons && (
+                <div className="lessons-head">
+                  <h6 className="section-label">授業 <span className="count">{lessons.length}</span></h6>
+                  {isTeacher && (
+                    <button type="button" className="btn btn-secondary" onClick={() => setDialog({})}>＋ 授業を作成</button>
+                  )}
+                </div>
+              )}
 
-            {tags.length > 0 && (
-              <div className="tag-filter" role="group" aria-label="タグで絞り込み">
-                <span className="tag-filter-label">タグ</span>
-                <button type="button" className={`chip${tagFilter === '' ? ' is-on' : ''}`} onClick={() => setTagFilter('')}>すべて</button>
-                {tags.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    className={`chip${tagFilter === t.name ? ' is-on' : ''}`}
-                    onClick={() => setTagFilter(t.name)}
-                  >
-                    {t.name}
-                  </button>
-                ))}
-              </div>
-            )}
-            {tagFilter && lessons.length === 0 && (
-              <p className="small muted filter-empty">このタグが付いた授業はありません。</p>
-            )}
+              {tags.length > 0 && (
+                <div className="tag-filter" role="group" aria-label="タグで絞り込み">
+                  <span className="tag-filter-label">タグ</span>
+                  <button type="button" className={`chip${tagFilter === '' ? ' is-on' : ''}`} onClick={() => setTagFilter('')}>すべて</button>
+                  {tags.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      className={`chip${tagFilter === t.name ? ' is-on' : ''}`}
+                      onClick={() => setTagFilter(t.name)}
+                    >
+                      {t.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {tagFilter && lessons.length === 0 && (
+                <p className="small muted filter-empty">このタグが付いた授業はありません。</p>
+              )}
 
-            {planned.length > 0 && (
-              <div className="lesson-group">
-                <h6 className="section-label">予定</h6>
-                {planned.map((l) => (
-                  <LessonRow
-                    key={l.id}
-                    lesson={l}
-                    user={user}
-                    hasLive={hasLive}
-                    onEdit={() => setDialog({ lesson: l })}
-                  />
-                ))}
-              </div>
-            )}
-            {done.length > 0 && (
-              <div className="lesson-group">
-                <h6 className="section-label">終了済み</h6>
-                {done.map((l) => (
-                  <div key={l.id}>
+              {planned.length > 0 && (
+                <div className="lesson-group">
+                  <h6 className="section-label">予定</h6>
+                  {planned.map((l) => (
                     <LessonRow
+                      key={l.id}
                       lesson={l}
                       user={user}
                       hasLive={hasLive}
-                      filesOpen={openFiles === l.id}
-                      onToggleFiles={() => setOpenFiles(openFiles === l.id ? null : l.id)}
                       onEdit={() => setDialog({ lesson: l })}
                     />
-                    {openFiles === l.id && (
-                      <LessonFiles
-                        lessonId={l.id}
+                  ))}
+                </div>
+              )}
+              {done.length > 0 && (
+                <div className="lesson-group">
+                  <h6 className="section-label">終了済み</h6>
+                  {done.map((l) => (
+                    <div key={l.id}>
+                      <LessonRow
+                        lesson={l}
                         user={user}
-                        onDeleted={(f) => {
-                          loadLessons();
-                          if (preview && preview.id === f.id) setPreview(null);
-                          showToast(`「${f.file_name}」を削除しました`);
-                        }}
-                        onError={showToast}
-                        onOpen={setPreview}
-                        previewId={preview ? preview.id : null}
+                        hasLive={hasLive}
+                        filesOpen={openFiles === l.id}
+                        onToggleFiles={() => setOpenFiles(openFiles === l.id ? null : l.id)}
+                        onEdit={() => setDialog({ lesson: l })}
                       />
-                    )}
+                      {openFiles === l.id && (
+                        <LessonFiles
+                          lessonId={l.id}
+                          user={user}
+                          onDeleted={(f) => {
+                            loadLessons();
+                            if (preview && preview.id === f.id) setPreview(null);
+                            showToast(`「${f.file_name}」を削除しました`);
+                          }}
+                          onError={showToast}
+                          onOpen={setPreview}
+                          previewId={preview ? preview.id : null}
+                        />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {noLessons && (
+                isTeacher ? (
+                  <div className="empty">
+                    <h4>最初の授業を作成しましょう</h4>
+                    <p className="empty-oneline">授業を作成して「開始する」を押すと、配信が始まり生徒が入室できるようになります。</p>
+                    <button type="button" className="btn btn-primary btn-lg" onClick={() => setDialog({})}>＋ 授業を作成</button>
                   </div>
-                ))}
-              </div>
-            )}
+                ) : (
+                  <div className="empty">
+                    <h4>まだ授業はありません</h4>
+                    <p>先生が授業を始めると、ここに「入室する」ボタンが表示されます。</p>
+                  </div>
+                )
+              )}
+            </section>
 
-            {noLessons && (
-              isTeacher ? (
-                <div className="empty">
-                  <h4>最初の授業を作成しましょう</h4>
-                  <p className="empty-oneline">授業を作成して「開始する」を押すと、配信が始まり生徒が入室できるようになります。</p>
-                  <button type="button" className="btn btn-primary btn-lg" onClick={() => setDialog({})}>＋ 授業を作成</button>
-                </div>
-              ) : (
-                <div className="empty">
-                  <h4>まだ授業はありません</h4>
-                  <p>先生が授業を始めると、ここに「入室する」ボタンが表示されます。</p>
-                </div>
-              )
-            )}
-          </section>
-
-          <aside className="members cd-members" aria-label="メンバー">
-            <h6 className="section-label">メンバー{isTeacher && members && <span className="count">{students.length + 1}</span>}</h6>
-            <MemberList cls={cls} user={user} students={students} />
-          </aside>
+            <aside className="members cd-members" aria-label="メンバー">
+              <h6 className="section-label">メンバー{isTeacher && members && <span className="count">{students.length + 1}</span>}</h6>
+              <MemberList cls={cls} user={user} students={students} loading={isTeacher && members === null} />
+            </aside>
           </div>
         </div>
       </main>
@@ -282,7 +282,7 @@ function ClassDetailBody() {
 }
 
 /** メンバー一覧の中身（先生 → 生徒）。右の列と、狭い画面のパネルの両方で使う */
-function MemberList({ cls, user, students }) {
+function MemberList({ cls, user, students, loading }) {
   const isTeacher = user.role === ROLES.TEACHER;
   return (
     <>
@@ -298,9 +298,10 @@ function MemberList({ cls, user, students }) {
       </div>
       {isTeacher ? (
         <div className="member-group">
-          <h6 className="section-label">生徒 <span className="count">{students.length}</span></h6>
+          <h6 className="section-label">生徒 {!loading && <span className="count">{students.length}</span>}</h6>
           <div className="member-list">
-            {students.length === 0 && <p className="small muted">まだ生徒はいません。参加コードを伝えてください。</p>}
+            {loading && <p className="small muted">読み込み中…</p>}
+            {!loading && students.length === 0 && <p className="small muted">まだ生徒はいません。参加コードを伝えてください。</p>}
             {students.map((m) => (
               <span key={m.id} className="person">
                 <Avatar user={m} />
@@ -370,7 +371,7 @@ function LessonRow({ lesson, user, hasLive, filesOpen, onToggleFiles, onEdit }) 
   }
 
   return (
-    <div className={`lesson-row${isDone ? ' is-done' : ''}${isPlanned ? ' is-planned' : ''}`}>
+    <div className={`lesson-row${isPlanned ? ' is-planned' : ''}`}>
       <div className="lesson-main">
         <div className="lesson-title">{lesson.title}</div>
         <div className="lesson-when">
@@ -380,8 +381,8 @@ function LessonRow({ lesson, user, hasLive, filesOpen, onToggleFiles, onEdit }) 
       </div>
       <div className="lesson-actions">
         <div className="lesson-links">
-          {/* 資料が1件も無い授業には出さない */}
-          {isDone && lesson.material_count > 0 && (
+          {/* 資料が1件も無い授業には出さない（開いている間は、最後の1件を消しても閉じられるように残す） */}
+          {isDone && (lesson.material_count > 0 || filesOpen) && (
             <button type="button" className="btn btn-ghost btn-sm" aria-expanded={!!filesOpen} onClick={onToggleFiles}>
               <ClipIcon /> 資料 {lesson.material_count} {filesOpen ? '▲' : '▼'}
             </button>

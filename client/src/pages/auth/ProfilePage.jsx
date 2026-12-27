@@ -8,29 +8,10 @@ import Avatar from '../../components/shared/Avatar.jsx';
 import RoleBadge from '../../components/shared/RoleBadge.jsx';
 import { formatBytes, formatTime } from '../../components/shared/format.js';
 import { APP_NAME } from './PasswordInput.jsx';
+import { LockIcon } from '../../components/shared/LineIcon.jsx';
 import './auth.css';
 
 const ICON_MIMES = ['image/png', 'image/jpeg'];
-
-/** 鍵のアイコン（線画の SVG。絵文字は OS で見た目が変わるので使わない） */
-function LockIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="5" y="11" width="14" height="10" rx="2" />
-      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-    </svg>
-  );
-}
 
 /**
  * 授業での見え方（見本）。いま入力している表示名とアイコンで、授業中の画面にどう出るかを並べる。

@@ -179,7 +179,8 @@ function ClassPreview({ classId, user, onCopied }) {
     if (!isTeacher) return undefined;
     let alive = true;
     // 人数は見出しの補足なので、取れなくても画面は出す（メンバー一覧は先生のみの API）
-    get(`/classes/${classId}/members`)
+    // redirect: false … 失敗してもエラー画面へ飛ばさず、人数を出さないだけにする
+    get(`/classes/${classId}/members`, undefined, { redirect: false })
       .then((rows) => {
         if (alive && Array.isArray(rows)) setStudentCount(rows.filter((m) => m.role === ROLES.STUDENT).length);
       })

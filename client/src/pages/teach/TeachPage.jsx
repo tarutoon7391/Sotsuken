@@ -551,7 +551,7 @@ function TeachBody() {
     if (st === ATTENDANCE_STATUS.AWAY) {
       return <>{badge}<span className="cell-foot is-away">一時退出中・あと {formatDuration(remainingSec(a))}</span></>;
     }
-    if (st === ATTENDANCE_STATUS.ABSENT && isLive) {
+    if (st === ATTENDANCE_STATUS.ABSENT && (isLive || isPreparing)) {
       return a.joined
         ? <>{badge}<span className="cell-foot is-absent">欠課</span></>
         : <>{badge}<span className="cell-foot is-unjoined">未入室</span></>;
