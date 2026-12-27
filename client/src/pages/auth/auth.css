@@ -223,6 +223,14 @@
 .auth-title { margin: 0; font-size: 24px; }
 
 /* 幅が狭いとき（タブレット縦・スマホ）：黒板を上に小さく置いて、フォームを下に並べる */
+/* 中くらいの幅（左右に並べたままフォームが狭くなる幅）：黒板とフォームを半々にして、黒板の字とロールのカードを詰める */
+@container app (min-width: 901px) and (max-width: 1200px) {
+  .login-board { flex: 1; margin: var(--space-6) 0 var(--space-6) var(--space-6); }
+  .board-name { font-size: 72px; }
+  .board-tagline { font-size: 20px; }
+  .role-card { flex-direction: column; gap: 6px; min-height: 112px; padding: var(--space-3) var(--space-2); text-align: center; }
+  .role-card .role-text { align-items: center; }
+}
 @container app (max-width: 900px) {
   .login-split { flex-direction: column; }
   .login-board { flex: none; margin: var(--space-4) var(--space-4) 0; min-height: 220px; border-width: 10px; }
