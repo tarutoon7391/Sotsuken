@@ -9,6 +9,15 @@ export function formatTime(iso) {
   return d.toLocaleTimeString('ja-JP', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' });
 }
 
+const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
+
+/** 黒板の右上に出す今日の日付（日本時間）。例：12月26日（土） */
+export function formatBoardDate(now = new Date()) {
+  const jst = new Date(now.getTime() + JST_OFFSET_MS);
+  return `${jst.getUTCMonth() + 1}月${jst.getUTCDate()}日（${WEEKDAYS[jst.getUTCDay()]}）`;
+}
+
 /** ISO 文字列 → "10/7(水) 14:05"（日本時間） */
 export function formatDateTime(iso) {
   if (!iso) return '';
@@ -22,6 +31,22 @@ export function formatDateTime(iso) {
     hour: '2-digit',
     minute: '2-digit',
   });
+}
+
+/** ISO 文字列 → 日本時間の日付だけの文字列（同じ日かどうかの比較用） */
+function jstDateKey(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('ja-JP', { timeZone: TIME_ZONE });
+}
+
+/** 開始〜終了 → "12/23(水) 10:00〜11:30"（同じ日なら終了は時刻だけ・日本時間） */
+export function formatDateRange(startIso, endIso) {
+  const start = formatDateTime(startIso);
+  const sameDay = !!start && jstDateKey(startIso) === jstDateKey(endIso);
+  const end = sameDay ? formatTime(endIso) : formatDateTime(endIso);
+  if (!start || !end) return start || end;
+  return `${start}〜${end}`;
 }
 
 /** 秒 → "m:ss"（1時間以上は "h:mm:ss"） */

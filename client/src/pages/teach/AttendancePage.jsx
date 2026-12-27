@@ -37,9 +37,9 @@ export const STATUS_TAG = {
 };
 const STATUS_ORDER = [ATTENDANCE_STATUS.AWAY, NOT_JOINED, ATTENDANCE_STATUS.ABSENT, ATTENDANCE_STATUS.PRESENT]; // モックの並び
 
-/** 授業中かつ欠課・未入室のときだけ「未入室」として表示する（終了後・一度入室済みは今までどおり「欠課」） */
-function displayStatus(row, isLive) {
-  if (isLive && row.status === ATTENDANCE_STATUS.ABSENT && !row.joined_at) return NOT_JOINED;
+/** 開始前・授業中で、まだ一度も入室していないときだけ「未入室」として表示する（終了後・一度入室済みは今までどおり「欠課」） */
+function displayStatus(row, splitNotJoined) {
+  if (splitNotJoined && row.status === ATTENDANCE_STATUS.ABSENT && !row.joined_at) return NOT_JOINED;
   return row.status;
 }
 
@@ -91,6 +91,8 @@ function AttendanceBody() {
   const isLive = lesson && lesson.status === LESSON_STATUS.LIVE;
   const isEnded = lesson && lesson.status === LESSON_STATUS.ENDED;
   const subscribe = !!lesson && !isEnded;
+  // 開始前・授業中は「欠課」と「未入室」を分けて出す（先生画面の数え方と同じ）
+  const splitNotJoined = !!lesson && !isEnded;
 
   // 終了済み以外は Socket で状態を受け取る（開始前に開いても lesson:started を受けられるように）
   useEffect(() => {
@@ -120,7 +122,7 @@ function AttendanceBody() {
       const away = r.status === ATTENDANCE_STATUS.AWAY;
       return {
         ...r,
-        dstatus: displayStatus(r, isLive),
+        dstatus: displayStatus(r, splitNotJoined),
         total: r.away_total_sec + (away && r.away_since ? Math.max(0, (now - new Date(r.away_since).getTime()) / 1000) : 0),
         remain: away ? Math.max(0, r.remaining_sec - elapsedSinceLoad) : r.remaining_sec,
       };
@@ -132,17 +134,17 @@ function AttendanceBody() {
     if (sort === 'entered') sorted.sort((a, b) => (a.joined_at || '9').localeCompare(b.joined_at || '9'));
     if (sort === 'total') sorted.sort((a, b) => b.total - a.total);
     return sorted;
-  }, [rows, filter, sort, now, elapsedSinceLoad, isLive]);
+  }, [rows, filter, sort, now, elapsedSinceLoad, splitNotJoined]);
 
   const counts = useMemo(() => {
     const c = { present: 0, away: 0, absent: 0, notJoined: 0 };
     (rows || []).forEach((r) => {
-      const ds = displayStatus(r, isLive);
+      const ds = displayStatus(r, splitNotJoined);
       if (ds === NOT_JOINED) c.notJoined += 1;
       else c[ds] = (c[ds] || 0) + 1;
     });
     return c;
-  }, [rows, isLive]);
+  }, [rows, splitNotJoined]);
 
   async function saveTimeout(e) {
     e.preventDefault();
@@ -180,8 +182,8 @@ function AttendanceBody() {
   const statusChoices = isEnded
     ? [ATTENDANCE_STATUS.PRESENT, ATTENDANCE_STATUS.ABSENT]
     : [ATTENDANCE_STATUS.PRESENT, ATTENDANCE_STATUS.AWAY, ATTENDANCE_STATUS.ABSENT];
-  // 絞り込みは表示上の区分（未入室）も選べるようにする。授業中だけ欠課と未入室を分けて出す
-  const filterChoices = isLive
+  // 絞り込みは表示上の区分（未入室）も選べるようにする。開始前・授業中だけ欠課と未入室を分けて出す
+  const filterChoices = splitNotJoined
     ? [ATTENDANCE_STATUS.PRESENT, ATTENDANCE_STATUS.AWAY, NOT_JOINED, ATTENDANCE_STATUS.ABSENT]
     : statusChoices;
 
@@ -203,7 +205,7 @@ function AttendanceBody() {
         <div className="hdr-spacer summary" aria-label="出席の集計">
           <span className="status"><span className="dot" />出席 <strong>{counts.present}</strong></span>
           {!isEnded && <span className="status"><span className="dot dot-neutral" />一時退出 <strong>{counts.away}</strong></span>}
-          {isLive && <span className="status"><span className="dot dot-neutral-soft" />未入室 <strong>{counts.notJoined}</strong></span>}
+          {splitNotJoined && <span className="status"><span className="dot dot-neutral-soft" />未入室 <strong>{counts.notJoined}</strong></span>}
           <span className="status"><span className="dot dot-accent-2" />欠課 <strong>{counts.absent}</strong></span>
         </div>
         <span className="status" title="授業の状態">

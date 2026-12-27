@@ -1,5 +1,6 @@
 /* Broadsheet — design-system tokens and component classes. This file is the source of truth for the system's look; retune it here and see readme.md. */
-@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap');
+/* ログイン画面の黒板の文字（手書き風）で使う書体 */
+@import url('https://fonts.googleapis.com/css2?family=Zen+Kurenaido&display=swap');
 
 :root {
   --color-bg: #f3f2f2;
@@ -58,9 +59,19 @@
   --color-code-running: #0088b0;   /* 実行中・実行待ち（青＝accent） */
   --color-code-bg: #fbfaf9;        /* エディタの背景（紙より少し明るい） */
 
-  --font-heading: "Source Serif 4", system-ui, sans-serif;
+  /* 英数字だけ明朝（Source Serif 4）になって日本語のゴシックと混ざっていたので、全体をゴシックにそろえる */
+  --font-heading: system-ui, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
   --font-heading-weight: 600;
-  --font-body: "Source Serif 4", system-ui, sans-serif;
+  --font-body: system-ui, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+  /* 黒板に書く文字（手書き風） */
+  --font-chalk: "Zen Kurenaido", system-ui, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+
+  /* ログイン画面の黒板（色は既存の色から取る。黒板＝accent-900、枠＝neutral-700、チョーク＝neutral-100 ほか） */
+  --color-board: var(--color-accent-900);
+  --color-board-frame: var(--color-neutral-700);
+  --color-chalk: var(--color-neutral-100);
+  --color-chalk-yellow: var(--color-process-yellow);
+  --color-chalk-pink: var(--color-accent-2-300);
 
   --space-1: 5.0px;
   --space-2: 10.0px;

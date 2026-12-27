@@ -14,6 +14,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ALLOWED_UPLOAD_MIMES, LIMITS, ROLES } from '@sotsuken/shared/constants';
 import { safeUrl } from '../../lib/safe-url.js';
 import Avatar from './Avatar.jsx';
+import { ClipIcon, FileIcon } from './LineIcon.jsx';
 import RoleBadge from './RoleBadge.jsx';
 import { formatTime, formatBytes } from './format.js';
 
@@ -32,7 +33,7 @@ function FileView({ file }) {
   }
   return (
     <a className="msg-file" href={url} target="_blank" rel="noopener noreferrer">
-      <span className="msg-file-icon" aria-hidden="true">📄</span>
+      <span className="msg-file-icon" aria-hidden="true"><FileIcon size={16} /></span>
       <span className="msg-file-name">{file.file_name}</span>
       {file.size ? <span className="msg-file-size">{formatBytes(file.size)}</span> : null}
     </a>
@@ -151,7 +152,7 @@ export default function ChatPanel({ messages = [], onSend, onAttach, currentUser
           onClick={() => fileRef.current && fileRef.current.click()}
           disabled={!onAttach}
         >
-          📎
+          <ClipIcon size={16} />
         </button>
         <input
           className="input"

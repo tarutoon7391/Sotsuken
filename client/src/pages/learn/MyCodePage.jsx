@@ -65,7 +65,13 @@ function MyCodeBody() {
       <main className="page" style={{ padding: 'var(--space-4) var(--space-6)', maxWidth: 960, margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
         {error && <div className="form-alert" role="alert">{error}</div>}
         {!error && docs === null && <p className="page-loading">読み込み中…</p>}
-        {docs && docs.length === 0 && <p className="muted">この授業ではコードを書いていません</p>}
+        {docs && docs.length === 0 && (
+          <div className="mycode-empty">
+            <h2>この授業ではコードを書いていません</h2>
+            <p>プログラミングモードを使った授業では、書いたコードがここに残ります。</p>
+            {lesson && <Link className="btn btn-primary" to={`/classes/${lesson.class_id}`}>クラスに戻る</Link>}
+          </div>
+        )}
         {docs && docs.length > 0 && (
           <div className="mycode-list">
             {docs.map((d) => (

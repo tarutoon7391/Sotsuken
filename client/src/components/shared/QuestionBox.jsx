@@ -15,6 +15,7 @@
 import { useMemo, useState } from 'react';
 import { LIMITS, QUESTION_STATUS } from '@sotsuken/shared/constants';
 import Avatar from './Avatar.jsx';
+import { HandIcon } from './LineIcon.jsx';
 import { formatTime } from './format.js';
 
 function byOldest(a, b) {
@@ -66,7 +67,7 @@ export default function QuestionBox({ questions = [], onPost, onMarkAnswered, on
               <li key={q.id} className="hand-row">
                 <Avatar user={q.user} size={22} />
                 <span className="hand-name">{q.user ? q.user.name : '生徒'}</span>
-                <span aria-hidden="true">✋</span>
+                <HandIcon />
                 {onLowerHand && (
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => onLowerHand(q.id)}>
                     下ろす
