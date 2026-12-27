@@ -8,7 +8,6 @@ import { del, get, patch, post } from '../../api/client.js';
 import MaterialPreview from '../../components/shared/MaterialPreview.jsx';
 import RequireLogin, { useCurrentUser } from '../../components/shared/RequireLogin.jsx';
 import Avatar from '../../components/shared/Avatar.jsx';
-import Chalkboard from '../../components/shared/Chalkboard.jsx';
 import { CalendarIcon, ClipIcon, ClockIcon } from '../../components/shared/LineIcon.jsx';
 import RoleBadge from '../../components/shared/RoleBadge.jsx';
 import useToast from '../../components/shared/useToast.jsx';
@@ -82,8 +81,8 @@ function ClassDetailBody() {
   const planned = lessons.filter((l) => l.status === LESSON_STATUS.PREPARING);
   const done = lessons.filter((l) => l.status === LESSON_STATUS.ENDED);
   const students = (members || []).filter((m) => m.role === ROLES.STUDENT);
-  // 黒板のクラス名の下：先生には生徒の人数、生徒には先生の名前
-  const boardSub = isTeacher ? (members ? `生徒 ${students.length}人` : '') : `${cls.teacher.name} 先生`;
+  // クラス名の下：先生には生徒の人数、生徒には先生の名前
+  const headSub = isTeacher ? (members ? `生徒 ${students.length}人` : '') : `${cls.teacher.name} 先生`;
 
   function copyCode() {
     if (navigator.clipboard) navigator.clipboard.writeText(formatJoinCode(cls.join_code)).catch(() => {});
@@ -128,23 +127,23 @@ function ClassDetailBody() {
         </div>
 
         <div className="detail-wrap">
-          <Chalkboard className="cl-board cd-board">
-            <div className="cl-board-inner">
-              <h2 className="cl-board-name">{cls.name}</h2>
-              <p className="cl-board-sub">{boardSub}</p>
+          {/* 見出しのカード：左にクラス名、右に参加コード（先生のみ） */}
+          <div className="cl-head cd-head">
+            <div className="cl-head-main">
+              <h2 className="cl-head-name">{cls.name}</h2>
+              <p className="cl-head-sub">{headSub}</p>
             </div>
-          </Chalkboard>
-
-          {isTeacher && cls.join_code && (
-            <div className="code-row">
-              <div className="join-code">
-                <span className="join-code-label">参加コード</span>
-                <span className="join-code-value">{formatJoinCode(cls.join_code)}</span>
-                <button type="button" className="btn btn-secondary btn-sm" onClick={copyCode}>コピー</button>
+            {isTeacher && cls.join_code && (
+              <div className="code-row">
+                <div className="join-code">
+                  <span className="join-code-label">参加コード</span>
+                  <span className="join-code-value">{formatJoinCode(cls.join_code)}</span>
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={copyCode}>コピー</button>
+                </div>
+                <span className="hint small muted">生徒はクラス一覧の「参加コードで参加」からこのコードを入力します</span>
               </div>
-              <span className="hint small muted">生徒はクラス一覧の「参加コードで参加」からこのコードを入力します</span>
-            </div>
-          )}
+            )}
+          </div>
 
           <div className="cd-cols">
           <section>

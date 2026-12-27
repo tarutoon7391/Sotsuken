@@ -7,7 +7,6 @@ import { DEFAULTS, LESSON_STATUS, LIMITS, ROLES } from '@sotsuken/shared/constan
 import { get, post } from '../../api/client.js';
 import RequireLogin, { useCurrentUser } from '../../components/shared/RequireLogin.jsx';
 import AppHeader from '../../components/shared/AppHeader.jsx';
-import Chalkboard from '../../components/shared/Chalkboard.jsx';
 import useToast from '../../components/shared/useToast.jsx';
 import useEscape from '../../components/shared/useEscape.js';
 import { formatDateTime, formatJoinCode } from '../../components/shared/format.js';
@@ -168,7 +167,7 @@ function ClassListBody() {
   );
 }
 
-/** 右側：選んだクラスの中身（黒板にクラス名・これからの授業、その下に参加コード・クラス詳細への入口・最近の授業） */
+/** 右側：選んだクラスの中身（見出しのカードにクラス名・これからの授業、その下に参加コード・クラス詳細への入口・最近の授業） */
 function ClassPreview({ classId, user, onCopied }) {
   const isTeacher = user.role === ROLES.TEACHER;
   const [cls, setCls] = useState(null);
@@ -179,7 +178,7 @@ function ClassPreview({ classId, user, onCopied }) {
   useEffect(() => {
     if (!isTeacher) return undefined;
     let alive = true;
-    // 人数は黒板の補足なので、取れなくても画面は出す（メンバー一覧は先生のみの API）
+    // 人数は見出しの補足なので、取れなくても画面は出す（メンバー一覧は先生のみの API）
     get(`/classes/${classId}/members`)
       .then((rows) => {
         if (alive && Array.isArray(rows)) setStudentCount(rows.filter((m) => m.role === ROLES.STUDENT).length);
@@ -216,34 +215,34 @@ function ClassPreview({ classId, user, onCopied }) {
     onCopied();
   }
 
-  // 黒板の2行目：先生には生徒の人数、生徒には先生の名前
-  let boardSub = '';
-  if (!isTeacher) boardSub = `${cls.teacher.name} 先生`;
-  else if (studentCount !== null) boardSub = `生徒 ${studentCount}人`;
+  // クラス名の下：先生には生徒の人数、生徒には先生の名前
+  let headSub = '';
+  if (!isTeacher) headSub = `${cls.teacher.name} 先生`;
+  else if (studentCount !== null) headSub = `生徒 ${studentCount}人`;
 
   return (
     <section className="cl-detail" aria-label={cls.name}>
-      {/* 黒板：クラス名と、これからの授業 */}
-      <Chalkboard className="cl-board">
-        <div className="cl-board-inner">
-          <h3 className="cl-board-name">{cls.name}</h3>
-          <p className="cl-board-sub">{boardSub}</p>
-          <div className="cl-board-next">
-            {cls.live_lesson_id ? (
-              <p className="cl-board-note">ただいま授業中</p>
-            ) : planned.length > 0 ? (
-              <>
-                <p className="cl-board-label">これからの授業</p>
-                <ul className="cl-board-list">
-                  {planned.map((l) => <li key={l.id}>{l.title}</li>)}
-                </ul>
-              </>
-            ) : (
-              <p className="cl-board-note">これからの授業は、まだありません</p>
-            )}
-          </div>
+      {/* 見出しのカード：左にクラス名、右にこれからの授業 */}
+      <div className="cl-head">
+        <div className="cl-head-main">
+          <h3 className="cl-head-name">{cls.name}</h3>
+          <p className="cl-head-sub">{headSub}</p>
         </div>
-      </Chalkboard>
+        <div className="cl-head-next">
+          {cls.live_lesson_id ? (
+            <p className="cl-head-note">ただいま授業中</p>
+          ) : planned.length > 0 ? (
+            <>
+              <p className="cl-head-label">これからの授業</p>
+              <ul className="cl-head-list">
+                {planned.map((l) => <li key={l.id}>{l.title}</li>)}
+              </ul>
+            </>
+          ) : (
+            <p className="cl-head-note">これからの授業は、まだありません</p>
+          )}
+        </div>
+      </div>
 
       {/* 参加コード（先生のみ）と、クラス詳細への入口。授業中は「入室する」が主役なので控えめにする */}
       <div className="cl-actions">
